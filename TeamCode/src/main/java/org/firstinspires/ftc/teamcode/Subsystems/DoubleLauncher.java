@@ -25,6 +25,8 @@ public class DoubleLauncher {
         this.hardwareMap = hardwareMap;
         this.telemetry = telemetry;
         this.follower = follower;
+        launcherMotor1.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,pidfCoefficients1);
+        launcherMotor2.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,pidfCoefficients2);
         launcherMotor1 = hardwareMap.get(DcMotorEx.class,"launcher1");
         launcherMotor2 = hardwareMap.get(DcMotorEx.class, "launcher2");
         pidfCoefficients1 = new PIDFCoefficients(0,0,0,10.5);
@@ -65,5 +67,11 @@ public class DoubleLauncher {
     public void startLauncher(double velocity){
         launcherMotor1.setVelocity(velocity);
         launcherMotor2.setVelocity(velocity);
+    }
+    public boolean isReady() {
+        double target = neededVelocity();
+
+        return Math.abs(launcherMotor1.getVelocity() - target) < 50
+                && Math.abs(launcherMotor2.getVelocity() - target) < 50;
     }
 }

@@ -3,18 +3,12 @@ package org.firstinspires.ftc.teamcode.Testing;
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.teamcode.Subsystems.DoubleLauncher;
-import org.firstinspires.ftc.teamcode.Subsystems.Launcher;
-
-import java.util.Timer;
 
 @TeleOp
-public class LauncherTesting1 extends LinearOpMode {
+public class TwoMotorPIDFTuning extends LinearOpMode {
     DoubleLauncher launcher;
     Follower follower;
     double velocity;
@@ -54,6 +48,7 @@ public class LauncherTesting1 extends LinearOpMode {
                adder++;
                adder%=adders.length;
            }
+           //1500 vel, 13.6 F1, 15 F2,0,0
            if(gamepad1.squareWasPressed())changingF=!changingF;
            launcher.startLauncher(velocity);
            telemetry.addData("Wanted velocity",velocity);
