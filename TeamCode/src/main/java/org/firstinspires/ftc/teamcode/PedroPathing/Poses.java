@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.pedro;
+package org.firstinspires.ftc.teamcode.PedroPathing;
 
 import com.pedropathing.api.PoseFactory;
 
