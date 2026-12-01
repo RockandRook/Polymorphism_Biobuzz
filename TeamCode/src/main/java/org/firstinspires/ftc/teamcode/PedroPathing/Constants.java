@@ -8,4 +8,8 @@ public class Constants {
         // return new Follower(Drivetrain, Localizer, Foresight);
         return null;
     }
+    //Side to side
+    public static double width = 16.220;
+    //Front to back
+    public static double length = 15.673;
 }
