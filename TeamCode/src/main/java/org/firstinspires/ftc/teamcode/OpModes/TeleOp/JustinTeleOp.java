@@ -15,16 +15,16 @@ import org.firstinspires.ftc.teamcode.Subsystems.Turret;
 @TeleOp
 public class JustinTeleOp extends LinearOpMode {
     private Follower follower;
-    private PoseFactory p = PoseFactory.radians();
-    private DoubleLauncher launcher;
-    private Turret turret;
-    private Intake intake;
+    private PoseFactory p = PoseFactory.degrees();
+    //private DoubleLauncher launcher;
+    //private Turret turret;
+    //private Intake intake;
     public void runOpMode(){
         //init
         follower = Constants.create(hardwareMap);
-        launcher = new DoubleLauncher(hardwareMap,telemetry,follower);
-        turret = new Turret();
-        intake = new Intake(hardwareMap,telemetry);
+        //launcher = new DoubleLauncher(hardwareMap,telemetry,follower);
+        //turret = new Turret();
+        //intake = new Intake(hardwareMap,telemetry);
         waitForStart();
         while(opModeIsActive()){
             //loop
