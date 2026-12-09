@@ -11,20 +11,24 @@ import org.firstinspires.ftc.teamcode.PedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.PedroPathing.Poses;
 import org.firstinspires.ftc.teamcode.Subsystems.DoubleLauncher;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
+import org.firstinspires.ftc.teamcode.Subsystems.Launcher;
+import org.firstinspires.ftc.teamcode.Subsystems.Transfer;
 import org.firstinspires.ftc.teamcode.Subsystems.Turret;
 
 public abstract class MainTeleOp extends LinearOpMode {
     private Follower follower;
     private PoseFactory p = PoseFactory.degrees();
-    private DoubleLauncher launcher;
+    private Launcher launcher;
     private Turret turret;
     private Intake intake;
+    private Transfer transfer;
     public void runOpMode(){
         //init
         follower = Constants.create(hardwareMap);
         follower.setPose(Poses.BLUE_START_DOWN);
-        launcher = new DoubleLauncher(hardwareMap,telemetry,follower);
+        launcher = new Launcher(hardwareMap,telemetry,follower);
         turret = new Turret();
+        transfer = new Transfer(hardwareMap,telemetry);
         intake = new Intake(hardwareMap,telemetry);
         waitForStart();
         while(opModeIsActive()){
@@ -37,11 +41,27 @@ public abstract class MainTeleOp extends LinearOpMode {
             );
             ManualDrive.driveOrHold(follower,powers);
 
+            if(intakeToggle()){
+                intake.toggle();
+            }
+            if(launcherToggle()){
+                launcher.toggle();
+            }
+            if(shoot()){
+                transfer.startMotor();
+            }else{
+                transfer.stopMotor();
+            }
+
             follower.update();
             telemetry.addData("Heading: ", Math.toDegrees(follower.pose().heading()));
             telemetry.update();
         }
     }
 
-
+    public abstract boolean intakeToggle();
+    public abstract boolean launcherToggle();
+    public abstract boolean flowerRamp();
+    public abstract boolean localizationButton();
+    public abstract boolean shoot();
 }
