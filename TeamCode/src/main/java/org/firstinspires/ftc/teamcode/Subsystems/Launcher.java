@@ -58,4 +58,8 @@ public class Launcher {
     public void startLauncher(double velocity){
         launcherMotor.setVelocity(velocity);
     }
+    public void toggle(){
+        if(launcherMotor.getPower() == 0) startLauncher();
+        else stopLauncher();
+    }
 }
