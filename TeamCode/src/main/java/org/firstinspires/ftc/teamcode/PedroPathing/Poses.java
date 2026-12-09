@@ -24,4 +24,8 @@ public class Poses {
     public static final Pose FLOWER_TOPLEFT_COLLECT = p.of(length / 3, 141.5 - flowerCollectOffset, 90);
     public static final Pose FLOWER_TOPRIGHT_COLLECT = p.of(141.5 - flowerCollectOffset, 2 * length / 3, 180);
     public static final Pose FLOWER_BOTTOMRIGHT_COLLECT = p.of(2 * length / 3, 141.5 - flowerCollectOffset, 270);
+    public static final Pose RED_PARK_BOTTOM = p.of(Constants.halfLength,2*length/3,0);
+    public static final Pose RED_PARK_TOP = p.of(Constants.halfLength,5*length/6,0);
+    public static final Pose BLUE_PARK_BOTTOM = p.of(length-Constants.halfLength,2*length/3,180);
+    public static final Pose BLUE_PARK_TOP = p.of(length-Constants.halfLength,5*length/6,180);
 }
