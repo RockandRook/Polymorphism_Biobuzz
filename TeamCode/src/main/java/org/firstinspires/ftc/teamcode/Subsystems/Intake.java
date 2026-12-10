@@ -11,20 +11,24 @@ public class Intake {
     private HardwareMap hardwareMap;
     private Telemetry telemetry;
     private CRServo intakeMotor1;
+    private boolean running;
     public Intake(HardwareMap hardwareMap, Telemetry telemetry){
         this.hardwareMap = hardwareMap;
         this.telemetry = telemetry;
-        intakeMotor1 = hardwareMap.get(CRServo.class,"intake1");
+        running = false;
+        intakeMotor1 = hardwareMap.get(CRServo.class,"intake");
     }
 
     public void startMotor(){
         intakeMotor1.setPower(1);
+        running = true;
     }
     public void stopMotor(){
         intakeMotor1.setPower(0);
+        running = false;
     }
     public void toggle(){
-        if(intakeMotor1.getPower() == 0) startMotor();
+        if(!running) startMotor();
         else stopMotor();
     }
 }
