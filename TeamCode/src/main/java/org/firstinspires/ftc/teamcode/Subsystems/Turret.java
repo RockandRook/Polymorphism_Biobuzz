@@ -28,7 +28,7 @@ public class Turret {
         turretMotor = hardwareMap.get(DcMotorEx.class, "turret");
         turretMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         turretMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-
+//h
     }
 
     public void aimAtFieldPoint(Pose robotPose, double targetX, double targetY){
