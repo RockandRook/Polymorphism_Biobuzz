@@ -15,7 +15,7 @@ public class Transfer {
     public Transfer(HardwareMap hardwareMap, Telemetry telemetry){
         this.hardwareMap = hardwareMap;
         this.telemetry = telemetry;
-        intakeMotor1 = hardwareMap.get(DcMotor.class,"intake");
+        intakeMotor1 = hardwareMap.get(DcMotor.class,"transfer");
     }
 
     public void startMotor(){
