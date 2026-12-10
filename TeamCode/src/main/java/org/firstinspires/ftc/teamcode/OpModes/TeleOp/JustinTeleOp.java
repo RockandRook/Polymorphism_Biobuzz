@@ -23,7 +23,7 @@ public class JustinTeleOp extends LinearOpMode {
         //init
         follower = Constants.create(hardwareMap);
         launcher = new DoubleLauncher(hardwareMap,telemetry,follower);
-        turret = new Turret();
+        turret = new Turret(hardwareMap,telemetry);
         intake = new Intake(hardwareMap,telemetry);
         waitForStart();
         while(opModeIsActive()){
