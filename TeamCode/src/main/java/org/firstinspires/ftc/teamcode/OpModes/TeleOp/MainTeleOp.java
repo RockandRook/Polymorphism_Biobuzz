@@ -4,6 +4,7 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -27,7 +28,7 @@ public abstract class MainTeleOp extends LinearOpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(Poses.BLUE_START_DOWN);
         launcher = new Launcher(hardwareMap,telemetry,follower);
-        turret = new Turret();
+        turret = new Turret(hardwareMap,telemetry,follower);
         transfer = new Transfer(hardwareMap,telemetry);
         intake = new Intake(hardwareMap,telemetry);
         waitForStart();
@@ -53,7 +54,25 @@ public abstract class MainTeleOp extends LinearOpMode {
                 transfer.stopMotor();
             }
 
+            Pose closestGoal;
+            if(follower.pose().y() < 70.75){
+                if(Constants.isRed){
+                    closestGoal = Poses.RED_GOAL_BOTTOM;
+                }else{
+                    closestGoal = Poses.BLUE_GOAL_BOTTOM;
+                }
+            }else{
+                if(Constants.isRed){
+                    closestGoal = Poses.RED_GOAL_TOP;
+                }else{
+                    closestGoal = Poses.BLUE_GOAL_TOP;
+                }
+            }
+            turret.aimAtFieldPoint(closestGoal);
+
+            turret.update();
             follower.update();
+            telemetry.addData("Aiming at point",closestGoal.toString());
             telemetry.addData("Heading: ", Math.toDegrees(follower.pose().heading()));
             telemetry.update();
         }

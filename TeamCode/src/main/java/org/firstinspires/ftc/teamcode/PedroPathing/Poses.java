@@ -28,4 +28,8 @@ public class Poses {
     public static final Pose RED_PARK_TOP = p.of(Constants.halfLength,5*length/6,0);
     public static final Pose BLUE_PARK_BOTTOM = p.of(length-Constants.halfLength,2*length/3,180);
     public static final Pose BLUE_PARK_TOP = p.of(length-Constants.halfLength,5*length/6,180);
+    public static final Pose RED_GOAL_BOTTOM = p.of(5*length/12,5*length/12,270);
+    public static final Pose RED_GOAL_TOP = p.of(5*length/12,7*length/12,90);
+    public static final Pose BLUE_GOAL_BOTTOM = p.of(7*length/12,5*length/12,270);
+    public static final Pose BLUE_GOAL_TOP = p.of(7*length/12,7*length/12,90);
 }
