@@ -28,7 +28,8 @@ public class Launcher {
         this.telemetry = telemetry;
         this.follower = follower;
         launcherMotor = hardwareMap.get(DcMotorEx.class,"launcher");
-        pidfCoefficients = new PIDFCoefficients(0,0,0,0);
+        launcherMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        pidfCoefficients = new PIDFCoefficients(0.6,0,0,16);
         launcherMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,pidfCoefficients);
     }
 

@@ -88,4 +88,5 @@ public class Constants {
     public static final double halfWidth = width/2;
     public static final double halfLength = length/2;
     public static final double fieldLength = 141.5;
+    public static boolean isRed = true;
 }

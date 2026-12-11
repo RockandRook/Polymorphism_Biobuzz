@@ -30,5 +30,6 @@ public class Intake {
     public void toggle(){
         if(!running) startMotor();
         else stopMotor();
+        telemetry.addLine("Toggled");
     }
 }
