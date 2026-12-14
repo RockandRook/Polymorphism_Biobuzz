@@ -15,6 +15,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.teamcode.Other.Alliances;
 
 public class Constants {
     // Read once with getYawScalar() before any override, then paste it here
@@ -88,5 +89,5 @@ public class Constants {
     public static final double halfWidth = width/2;
     public static final double halfLength = length/2;
     public static final double fieldLength = 141.5;
-    public static boolean isRed = true;
+    public static Alliances alliance = Alliances.BLUE;
 }

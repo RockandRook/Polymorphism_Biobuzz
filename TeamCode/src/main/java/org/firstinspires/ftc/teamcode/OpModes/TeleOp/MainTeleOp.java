@@ -8,6 +8,7 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.Other.Alliances;
 import org.firstinspires.ftc.teamcode.PedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.PedroPathing.Poses;
 import org.firstinspires.ftc.teamcode.Subsystems.DoubleLauncher;
@@ -23,6 +24,8 @@ public abstract class MainTeleOp extends LinearOpMode {
     private Turret turret;
     private Intake intake;
     private Transfer transfer;
+    double driverHeading; //for where the driver is
+
     public void runOpMode(){
         //init
         follower = Constants.create(hardwareMap);
@@ -34,11 +37,12 @@ public abstract class MainTeleOp extends LinearOpMode {
         waitForStart();
         while(opModeIsActive()){
             //loop
+            driverHeading = (Constants.alliance == Alliances.RED) ? 0 : Math.PI; //calculate so that if alliance is emergency changed it stays correct
             DrivePowers powers = ManualDrive.fieldCentric(
                     -gamepad1.left_stick_y,
                     -gamepad1.left_stick_x,
                     -gamepad1.right_stick_x,
-                    follower.pose().heading()
+                    follower.pose().heading() - driverHeading
             );
             ManualDrive.driveOrHold(follower,powers);
 
@@ -56,13 +60,13 @@ public abstract class MainTeleOp extends LinearOpMode {
 
             Pose closestGoal;
             if(follower.pose().y() < 70.75){
-                if(Constants.isRed){
+                if(Constants.alliance == Alliances.RED){
                     closestGoal = Poses.RED_GOAL_BOTTOM;
                 }else{
                     closestGoal = Poses.BLUE_GOAL_BOTTOM;
                 }
             }else{
-                if(Constants.isRed){
+                if(Constants.alliance == Alliances.RED){
                     closestGoal = Poses.RED_GOAL_TOP;
                 }else{
                     closestGoal = Poses.BLUE_GOAL_TOP;
@@ -74,6 +78,7 @@ public abstract class MainTeleOp extends LinearOpMode {
             follower.update();
             telemetry.addData("Aiming at point",closestGoal.toString());
             telemetry.addData("Heading: ", Math.toDegrees(follower.pose().heading()));
+            telemetry.addData("Pose: ", follower.pose().x() + " " + follower.pose().y());
             telemetry.update();
         }
     }
