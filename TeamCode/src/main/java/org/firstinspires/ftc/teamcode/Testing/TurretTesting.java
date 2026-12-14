@@ -11,7 +11,7 @@ public class TurretTesting extends LinearOpMode {
     @Override
     public void runOpMode() {
         // Turret must face straight forward here, as it becomes 0 degs
-        Turret turret = new Turret(hardwareMap, telemetry);
+        Turret turret = new Turret(hardwareMap, telemetry,null);
 
         telemetry.addLine("Turret facing forward?");
         telemetry.addLine("D-pad: up 0°, left 90°, right -90°, down 170°");
@@ -25,7 +25,7 @@ public class TurretTesting extends LinearOpMode {
             if (gamepad1.dpad_up)    target = 0;
             if (gamepad1.dpad_left)  target = 90;
             if (gamepad1.dpad_right) target = -90;
-            if (gamepad1.dpad_down)  target = 170;
+            if (gamepad1.dpad_down)  target = 180;
             target -= gamepad1.right_stick_x * 2;   // about 2° per loop at full stick
 
             turret.setTargetAngle(target);

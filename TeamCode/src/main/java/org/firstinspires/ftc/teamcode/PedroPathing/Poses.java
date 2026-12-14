@@ -3,11 +3,39 @@ package org.firstinspires.ftc.teamcode.PedroPathing;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 
-import org.firstinspires.ftc.robotcore.external.Const;
-
 public class Poses {
     public static final PoseFactory p = PoseFactory.degrees();
+    private static final double length = 141.5;
     //Origin is bottom left
-    public static final Pose CORNER_BOTTOMLEFT = p.of(Constants.width/2,Constants.length/2,180);
-    //public static final Pose CORNER_BOTTOMRIGHT = p.of()
+    public static final Pose CORNER_BOTTOMLEFT = p.of(Constants.halfWidth, Constants.halfLength, 180);
+    public static final Pose CORNER_BOTTOMRIGHT = p.of(length - Constants.halfWidth, Constants.halfLength, 0);
+    public static final Pose CORNER_TOPLEFT = p.of(Constants.halfWidth, length - Constants.halfLength, 0);
+    public static final Pose CORNER_TOPRIGHT = p.of(length - Constants.halfWidth, length - Constants.halfLength, 0);
+    public static final Pose RED_START_UP = p.of(length / 3, Constants.halfLength, 180);
+    public static final Pose RED_START_DOWN = p.of(length / 6, length - Constants.halfLength, 180);
+    public static final Pose BLUE_START_UP = p.of(2 * length / 3, length - Constants.halfLength, 180);
+    public static final Pose BLUE_START_DOWN = p.of(5 * length / 6, Constants.halfLength, 180);
+    public static final Pose FLOWER_BOTTOMLEFT_READY = p.of(length / 6, length / 3, 0);
+    public static final Pose FLOWER_TOPLEFT_READY = p.of(length / 3, 5 * length / 6, 90);
+    public static final Pose FLOWER_TOPRIGHT_READY = p.of(5 * length / 6, 2 * length / 3, 180);
+    public static final Pose FLOWER_BOTTOMRIGHT_READY = p.of(2 * length / 3, length / 6, 270);
+    private static final double flowerCollectOffset = 15.5;
+    public static final Pose FLOWER_BOTTOMLEFT_COLLECT = p.of(flowerCollectOffset, length / 3, 0);
+    public static final Pose FLOWER_TOPLEFT_COLLECT = p.of(length / 3, 141.5 - flowerCollectOffset, 90);
+    public static final Pose FLOWER_TOPRIGHT_COLLECT = p.of(141.5 - flowerCollectOffset, 2 * length / 3, 180);
+    public static final Pose FLOWER_BOTTOMRIGHT_COLLECT = p.of(2 * length / 3, 141.5 - flowerCollectOffset, 270);
+    public static final Pose RED_PARK_BOTTOM = p.of(Constants.halfLength,2*length/3,0);
+    public static final Pose RED_PARK_TOP = p.of(Constants.halfLength,5*length/6,0);
+    public static final Pose BLUE_PARK_BOTTOM = p.of(length-Constants.halfLength,2*length/3,180);
+    public static final Pose BLUE_PARK_TOP = p.of(length-Constants.halfLength,5*length/6,180);
+    //public static final Pose RED_GOAL_BOTTOM = p.of(5*length/12,5*length/12,270);
+    public static final Pose RED_GOAL_BOTTOM = p.of(58,46.5,270);
+    //public static final Pose RED_GOAL_TOP = p.of(5*length/12,7*length/12,90);
+    public static final Pose RED_GOAL_TOP = p.of(58,95.5,90);
+    // Blue goals are the red goals mirrored across the field's center line (x -> length - x).
+    // Headings mirror as 180 - h, which leaves 90 and 270 unchanged.
+    //public static final Pose BLUE_GOAL_BOTTOM = p.of(7*length/12,5*length/12,270);
+    public static final Pose BLUE_GOAL_BOTTOM = p.of(length - 58,46.5,270);
+    //public static final Pose BLUE_GOAL_TOP = p.of(7*length/12,7*length/12,90);
+    public static final Pose BLUE_GOAL_TOP = p.of(length - 58,95.5,90);
 }
