@@ -35,10 +35,33 @@ public abstract class MainTeleOp extends LinearOpMode {
         flower.setPosition(0.05); //set to 0.05
     }
 
-    public void runOpMode(){
-        //init
+    protected void initDrive() {
         follower = Constants.create(hardwareMap);
         follower.setPose(Poses.BLUE_START_DOWN);
+    }
+
+    /** Field-centric drive from gamepad1. Call every loop (follower.update() is separate). */
+    protected void driveWithGamepad1() {
+        driverHeading = (Constants.alliance == Alliances.RED) ? 0 : Math.PI;
+        DrivePowers powers = ManualDrive.fieldCentric(
+                -gamepad1.left_stick_y,
+                -gamepad1.left_stick_x,
+                -gamepad1.right_stick_x,
+                follower.pose().heading() - driverHeading
+        );
+        ManualDrive.driveOrHold(follower, powers);
+    }
+
+    /** Same goal choice the TeleOp uses. */
+    protected Pose closestGoal() {
+        boolean red = Constants.alliance == Alliances.RED;
+        if (follower.pose().y() < 70.75) return red ? Poses.RED_GOAL_BOTTOM : Poses.BLUE_GOAL_BOTTOM;
+        return red ? Poses.RED_GOAL_TOP : Poses.BLUE_GOAL_TOP;
+    }
+
+    public void runOpMode(){
+        //init
+        initDrive();
         launcher = new Launcher(hardwareMap,telemetry,follower);
         turret = new Turret(hardwareMap,telemetry,follower);
         transfer = new Transfer(hardwareMap,telemetry);
@@ -46,15 +69,7 @@ public abstract class MainTeleOp extends LinearOpMode {
         waitForStart();
         initRobot();
         while(opModeIsActive()){
-            //loop
-            driverHeading = (Constants.alliance == Alliances.RED) ? 0 : Math.PI; //calculate so that if alliance is emergency changed it stays correct
-            DrivePowers powers = ManualDrive.fieldCentric(
-                    -gamepad1.left_stick_y,
-                    -gamepad1.left_stick_x,
-                    -gamepad1.right_stick_x,
-                    follower.pose().heading() - driverHeading
-            );
-            ManualDrive.driveOrHold(follower,powers);
+            driveWithGamepad1();
 
             if(intakeToggle()){
                 intake.toggle();
@@ -68,27 +83,14 @@ public abstract class MainTeleOp extends LinearOpMode {
                 transfer.stopMotor();
             }
 
-            Pose closestGoal;
-            if(follower.pose().y() < 70.75){
-                if(Constants.alliance == Alliances.RED){
-                    closestGoal = Poses.RED_GOAL_BOTTOM;
-                }else{
-                    closestGoal = Poses.BLUE_GOAL_BOTTOM;
-                }
-            }else{
-                if(Constants.alliance == Alliances.RED){
-                    closestGoal = Poses.RED_GOAL_TOP;
-                }else{
-                    closestGoal = Poses.BLUE_GOAL_TOP;
-                }
-            }
-            turret.aimAtFieldPoint(closestGoal);
+            Pose goal = closestGoal();
+            turret.aimAtFieldPoint(goal);
 
             updateFlowerServo();
             telemetry.addData("Servo Position", flower.getPosition());
             turret.update();
             follower.update();
-            telemetry.addData("Aiming at point",closestGoal.toString());
+            telemetry.addData("Aiming at point", goal.toString());
             telemetry.addData("Heading: ", Math.toDegrees(follower.pose().heading()));
             telemetry.addData("Pose: ", follower.pose().x() + " " + follower.pose().y());
             telemetry.update();

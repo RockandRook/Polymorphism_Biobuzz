@@ -1,46 +1,53 @@
 package org.firstinspires.ftc.teamcode.LookupTable;
 
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.teamcode.OpModes.TeleOp.MainTeleOp;
+import org.firstinspires.ftc.teamcode.Subsystems.Intake;
+import org.firstinspires.ftc.teamcode.Subsystems.Transfer;
 import org.firstinspires.ftc.teamcode.Subsystems.Turret;
 
 import java.util.Locale;
-
+//2500, 28 in, 0.19 hood angle
+//2500, 40 in, 0.15 hood angle
 /**
  * Fill the hood lookup table: distance x flywheel RPM -> hood position.
  *
- * For each distance (row): park the robot that far from the goal, robot facing it.
- * For each RPM (column): adjust hood until 3 shots in a row score, press A.
- * Press Y to print the grid (Driver Hub + Logcat tag "LookupTable").
+ * gamepad1 (driver):
+ *   sticks           drive (same as MainTeleOp)
+ *   circle           intake on/off
+ *   right trigger    shoot (only when flywheel is at speed)
  *
- * gamepad1:
+ * gamepad2 (tuner):
  *   bumpers          choose distance (row)
  *   dpad left/right  choose RPM (column)
  *   dpad up/down     hood angle up/down (inverted servo handled)
- *   right trigger    shoot (only when flywheel is at speed)
- *   A save cell      Y print grid
+ *   A save cell      Y print grid (Logcat tag "LookupTable")
+ *
+ * Drive until "distance to goal" matches the row, then tune each RPM.
  */
 @TeleOp(name = "LookupTableTesting")
 public class LookupTableTester extends MainTeleOp {
 
-
-    private static final double[] DIST = {36, 60, 84};          // inches
-    private static final double[] RPM  = {3000, 3500, 4000};    // flywheel RPM
+    private static final double[] DIST = {28, 40, 62, 91};       // inches (turret pivot to goal)
+    private static final double[] RPM  = {2250 ,2500, 2750, 3000};     // flywheel RPM
 
     // Hood: inverted, 0.55 = lowest angle, 0.15 = highest
     private static final double HOOD_LOW_ANGLE  = 0.55;
     private static final double HOOD_HIGH_ANGLE = 0.15;
 
-    // Flywheel
-    private static final double FLYWHEEL_TICKS_PER_REV = 1345.75 / 360.0;    // encoder ticks per wheel turn
-    private static final double READY_TOLERANCE = 0.03;         // within 3% = ready
+    // Flywheel: encoder ticks per ONE WHEEL TURN
+    private static final double FLYWHEEL_TICKS_PER_REV = 28;     // CHECK: bare motor = 28
+    private static final double READY_TOLERANCE = 0.03;// within 3% = ready
+    // 0 = use the motor's default settings (what was overshooting).
+    private static final double MAX_TICKS_PER_SEC = 0;
+    // If it still settles high, lower this (e.g. 0.9). If low, raise it (e.g. 1.1).
+    private static final double F_SCALE = 1.0;
 
     private final double[][] hoodValues = new double[DIST.length][RPM.length];
     private final boolean[][] saved = new boolean[DIST.length][RPM.length];
@@ -49,35 +56,50 @@ public class LookupTableTester extends MainTeleOp {
 
     @Override
     public void runOpMode() {
-        // Hardware
+        //  same setup as MainTeleOp (follower, turret, transfer, intake)
+        initDrive();
+        turret = new Turret(hardwareMap, telemetry, follower);
+        transfer = new Transfer(hardwareMap, telemetry);
+        intake = new Intake(hardwareMap, telemetry);
+
+        // flywheel and hood, controlled directly while tuning
         DcMotorEx flywheel = hardwareMap.get(DcMotorEx.class, "launcher");
-        //flywheel.setDirection(DcMotor.Direction.REVERSE);
+        flywheel.setDirection(DcMotor.Direction.REVERSE);   // uncomment if RPM reads negative
         flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        if (MAX_TICKS_PER_SEC > 0) {
+            double f = 32767.0 / MAX_TICKS_PER_SEC * F_SCALE;
+            double p = 0.1 * f;
+            double i = 0.1 * p;
+            flywheel.setVelocityPIDFCoefficients(p, i, 0, f);
+        }
         Servo hood = hardwareMap.get(Servo.class, "hood");
-        CRServo intake = hardwareMap.get(CRServo.class, "intake");
-        Turret turret = new Turret(hardwareMap, telemetry, null); // no follower needed to hold 0°
 
         int row = 0, col = 0;
         double hoodPos = (HOOD_LOW_ANGLE + HOOD_HIGH_ANGLE) / 2;   // start in the middle
-        String status = "Pick a cell, tune, press A";
-
+        double maxSeen = 0;
+        boolean measuring = false;
+        String status = "Drive to the row's distance, tune, press A";
         telemetry.addLine("Turret facing forward? Press START.");
         telemetry.update();
         waitForStart();
 
         while (opModeIsActive()) {
-            // choose cell
+            //  drive (gamepad1)
+            driveWithGamepad1();
+            if (intakeToggle()) intake.toggle();
+
+            //  choose cell (gamepad2)
             if (pressed(gamepad2.left_bumper, prevLB))   row = Math.max(0, row - 1);
             if (pressed(gamepad2.right_bumper, prevRB))  row = Math.min(DIST.length - 1, row + 1);
             if (pressed(gamepad2.dpad_left, prevLeft))   col = Math.max(0, col - 1);
             if (pressed(gamepad2.dpad_right, prevRight)) col = Math.min(RPM.length - 1, col + 1);
 
-            // hood
+            //  hood: up = higher angle = SMALLER number
             if (pressed(gamepad2.dpad_up, prevUp))     hoodPos = Math.max(HOOD_HIGH_ANGLE, hoodPos - 0.01);
             if (pressed(gamepad2.dpad_down, prevDown)) hoodPos = Math.min(HOOD_LOW_ANGLE, hoodPos + 0.01);
 
-            // save / print
+            //  save / print
             if (pressed(gamepad2.a, prevA)) {
                 hoodValues[row][col] = hoodPos;
                 saved[row][col] = true;
@@ -95,19 +117,50 @@ public class LookupTableTester extends MainTeleOp {
             prevLeft = gamepad2.dpad_left; prevRight = gamepad2.dpad_right;
 
             // flywheel
-            double targetTicks = RPM[col] * FLYWHEEL_TICKS_PER_REV / 60.0;
-            flywheel.setVelocity(targetTicks);
-            double actualRpm = flywheel.getVelocity() * 60.0 / FLYWHEEL_TICKS_PER_REV;
-            boolean ready = Math.abs(actualRpm - RPM[col]) <= RPM[col] * READY_TOLERANCE;
+            boolean ready = false;
+            double actualRpm;
+            if (gamepad2.x) {
+                // MEASURE: full power, no speed control
+                if (!measuring) {
+                    flywheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+                    measuring = true;
+                }
+                flywheel.setPower(1.0);
+                maxSeen = Math.max(maxSeen, Math.abs(flywheel.getVelocity()));
+                actualRpm = flywheel.getVelocity() * 60.0 / FLYWHEEL_TICKS_PER_REV;
+            } else {
+                // NORMAL: hold the selected RPM
+                if (measuring) {
+                    flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+                    measuring = false;
+                }
+                double targetTicks = RPM[col] * FLYWHEEL_TICKS_PER_REV / 60.0;
+                flywheel.setVelocity(targetTicks);
+                actualRpm = flywheel.getVelocity() * 60.0 / FLYWHEEL_TICKS_PER_REV;
+                ready = Math.abs(actualRpm - RPM[col]) <= RPM[col] * READY_TOLERANCE;
+            }
 
-            //hood, turret, intake
+            //  aim, hood, shoot
+            Pose goal = closestGoal();
+            turret.aimAtFieldPoint(goal);
             hood.setPosition(hoodPos);
-            turret.setTargetAngle(0);
-            turret.update();
-            intake.setPower(gamepad2.right_trigger > 0.5 && ready ? 1.0 : 0.0);
+            if (shoot() && ready) transfer.startMotor(); else transfer.stopMotor();
 
-            // show
+            //  distance from the turret pivot to the goal (same as TeleOp should use)
+            Pose r = follower.pose();
+            double pivotX = r.x() + Turret.PIVOT_OFFSET_X_IN * Math.cos(r.heading())
+                    - Turret.PIVOT_OFFSET_Y_IN * Math.sin(r.heading());
+            double pivotY = r.y() + Turret.PIVOT_OFFSET_X_IN * Math.sin(r.heading())
+                    + Turret.PIVOT_OFFSET_Y_IN * Math.cos(r.heading());
+            double distance = Math.hypot(goal.x() - pivotX, goal.y() - pivotY);
+
+            turret.update();
+            follower.update();
+
+            //  show
             telemetry.addLine(status);
+            telemetry.addData("distance to goal", "%.1f in  (row wants %.0f, %+.1f)",
+                    distance, DIST[row], distance - DIST[row]);
             telemetry.addData("CELL", "%.0f in  x  %.0f rpm", DIST[row], RPM[col]);
             telemetry.addData("hood", "%.2f", hoodPos);
             telemetry.addData("flywheel", "%.0f / %.0f rpm %s", actualRpm, RPM[col], ready ? "READY" : "");
@@ -121,11 +174,11 @@ public class LookupTableTester extends MainTeleOp {
             telemetry.update();
         }
         flywheel.setVelocity(0);
-        intake.setPower(0);
+        transfer.stopMotor();
         turret.stop();
     }
 
-    // grid as java ready to paste
+    /** Grid as Java, ready to paste into new LookupTable(DIST, RPM, ...). */
     private String gridAsJava() {
         StringBuilder sb = new StringBuilder("new double[][] {\n");
         for (int i = 0; i < DIST.length; i++) {
@@ -144,33 +197,15 @@ public class LookupTableTester extends MainTeleOp {
         return true;
     }
 
-    // True only on the loop the button goes from up to down.
+    /** True only on the loop the button goes from up to down. */
     private static boolean pressed(boolean now, boolean before) {
         return now && !before;
     }
 
-    @Override
-    public boolean intakeToggle() {
-        return gamepad1.circleWasPressed();
-    }
-
-    @Override
-    public boolean launcherToggle() {
-        return gamepad1.triangleWasPressed();
-    }
-
-    @Override
-    public boolean flowerRamp() {
-        return gamepad2.circleWasPressed();
-    }
-
-    @Override
-    public boolean localizationButton() {
-        return false;
-    }
-
-    @Override
-    public boolean shoot() {
-        return gamepad1.right_trigger > 0.5;
-    }
+    //  buttons MainTeleOp asks for (gamepad1 = driver)
+    @Override public boolean intakeToggle()       { return gamepad1.circleWasPressed(); }
+    @Override public boolean launcherToggle()     { return false; }   // flywheel is controlled above
+    @Override public boolean flowerRamp()         { return false; }
+    @Override public boolean localizationButton() { return false; }
+    @Override public boolean shoot()              { return gamepad1.right_trigger > 0.5; }
 }
