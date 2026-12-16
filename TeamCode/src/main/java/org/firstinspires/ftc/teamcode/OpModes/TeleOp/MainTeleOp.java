@@ -1,5 +1,8 @@
 package org.firstinspires.ftc.teamcode.OpModes.TeleOp;
 
+import com.qualcomm.robotcore.util.Range;
+import org.firstinspires.ftc.teamcode.LookupTable.LookupTable;
+
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
@@ -20,6 +23,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.Turret;
 
 public abstract class MainTeleOp extends LinearOpMode {
     protected Follower follower;
+    protected Servo hood;
     protected PoseFactory p = PoseFactory.degrees();
     protected Launcher launcher;
     protected Turret turret;
@@ -27,6 +31,8 @@ public abstract class MainTeleOp extends LinearOpMode {
     protected Transfer transfer;
     protected Servo flower;
     private boolean flowerReleased = true;
+
+    private boolean launcherOn = false;
     double driverHeading; //for where the driver is
 
     protected void initRobot() {
@@ -59,6 +65,15 @@ public abstract class MainTeleOp extends LinearOpMode {
         return red ? Poses.RED_GOAL_TOP : Poses.BLUE_GOAL_TOP;
     }
 
+    protected double distanceToGoal(Pose goal) {
+        Pose r = follower.pose();
+        double pivotX = r.x() + Turret.PIVOT_OFFSET_X_IN * Math.cos(r.heading())
+                - Turret.PIVOT_OFFSET_Y_IN * Math.sin(r.heading());
+        double pivotY = r.y() + Turret.PIVOT_OFFSET_X_IN * Math.sin(r.heading())
+                + Turret.PIVOT_OFFSET_Y_IN * Math.cos(r.heading());
+        return Math.hypot(goal.x() - pivotX, goal.y() - pivotY);
+    }
+
     public void runOpMode(){
         //init
         initDrive();
@@ -66,6 +81,7 @@ public abstract class MainTeleOp extends LinearOpMode {
         turret = new Turret(hardwareMap,telemetry,follower);
         transfer = new Transfer(hardwareMap,telemetry);
         intake = new Intake(hardwareMap,telemetry);
+        hood = hardwareMap.get(Servo.class, "hood");
         waitForStart();
         initRobot();
         while(opModeIsActive()){
@@ -75,7 +91,7 @@ public abstract class MainTeleOp extends LinearOpMode {
                 intake.toggle();
             }
             if(launcherToggle()){
-                launcher.toggle();
+                launcherOn = !launcherOn;
             }
             if(shoot()){
                 transfer.startMotor();
@@ -85,6 +101,19 @@ public abstract class MainTeleOp extends LinearOpMode {
 
             Pose goal = closestGoal();
             turret.aimAtFieldPoint(goal);
+
+            double d = distanceToGoal(goal);
+            hood.setPosition(Range.clip(LookupTable.hood(d), 0.15, 0.55));
+            if (launcherOn) {
+                launcher.startLauncher(LookupTable.rpm(d) * 28 / 60.0);   // RPM -> ticks/s
+            } else {
+                launcher.stopLauncher();
+            }
+            double actualRpm = launcher.getMotor().getVelocity() * 60.0 / 28;
+            telemetry.addData("flywheel rpm", "%.0f / %.0f", actualRpm, LookupTable.rpm(d));
+
+            telemetry.addData("distance", "%.1f in %s", d, LookupTable.inRange(d) ? "" : "(OUTSIDE TABLE)");
+            telemetry.addData("table rpm / hood", "%.0f / %.2f", LookupTable.rpm(d), LookupTable.hood(d));
 
             updateFlowerServo();
             telemetry.addData("Servo Position", flower.getPosition());

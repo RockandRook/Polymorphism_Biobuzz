@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.LookupTable;
+/*package org.firstinspires.ftc.teamcode.LookupTable;
 
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -32,6 +32,7 @@ import java.util.Locale;
  *
  * Drive until "distance to goal" matches the row, then tune each RPM.
  */
+/*
 @TeleOp(name = "LookupTableTesting")
 public class LookupTableTester extends MainTeleOp {
 
@@ -166,6 +167,8 @@ public class LookupTableTester extends MainTeleOp {
     }
 
     /** Grid as Java, ready to paste into new LookupTable(DIST, RPM, ...). */
+
+/*
     private String arraysAsJava() { // just make saved data print as java code for lazy copy paste into LookupTable
         StringBuilder d = new StringBuilder("double[] DIST     = {");
         StringBuilder r = new StringBuilder("double[] BEST_RPM = {");
@@ -185,6 +188,8 @@ public class LookupTableTester extends MainTeleOp {
     }
 
     /** True only on the loop the button goes from up to down. */
+
+/*
     private static boolean pressed(boolean now, boolean before) {
         return now && !before;
     }
@@ -196,3 +201,4 @@ public class LookupTableTester extends MainTeleOp {
     @Override public boolean localizationButton() { return false; }
     @Override public boolean shoot()              { return gamepad1.right_trigger > 0.5; }
 }
+*/
