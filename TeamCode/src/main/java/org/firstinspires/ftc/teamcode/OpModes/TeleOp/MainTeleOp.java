@@ -84,6 +84,7 @@ public abstract class MainTeleOp extends LinearOpMode {
         hood = hardwareMap.get(Servo.class, "hood");
         waitForStart();
         initRobot();
+        long lastLoopNanos = System.nanoTime();
         while(opModeIsActive()){
             driveWithGamepad1();
 
@@ -122,6 +123,11 @@ public abstract class MainTeleOp extends LinearOpMode {
             telemetry.addData("Aiming at point", goal.toString());
             telemetry.addData("Heading: ", Math.toDegrees(follower.pose().heading()));
             telemetry.addData("Pose: ", follower.pose().x() + " " + follower.pose().y());
+            // debug: how long one pass of this loop takes, and battery sag
+            long nowNanos = System.nanoTime();
+            telemetry.addData("loop time", "%.1f ms", (nowNanos - lastLoopNanos) / 1e6);
+            lastLoopNanos = nowNanos;
+            telemetry.addData("battery", "%.2f V", hardwareMap.voltageSensor.iterator().next().getVoltage());
             telemetry.update();
         }
     }

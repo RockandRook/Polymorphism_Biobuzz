@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 public class Turret {
     private final DcMotorEx turretMotor;
     private double targetAngleDeg;
@@ -48,6 +49,10 @@ public class Turret {
     private double targetVelDegPerSec = 0;
     private long lastTimeNanos = 0;
 
+    // debug: the field point we were last told to aim at
+    private boolean hasAimPoint = false;
+    private double aimX, aimY;
+
     public Turret(HardwareMap hardwareMap, Telemetry telemetry, Follower follower){
         this.telemetry = telemetry;
         turretMotor = hardwareMap.get(DcMotorEx.class, "turret");
@@ -58,6 +63,9 @@ public class Turret {
     }
 
     public void aimAtFieldPoint(double targetX, double targetY){
+        hasAimPoint = true;
+        aimX = targetX;
+        aimY = targetY;
         Pose robot = follower.pose();
         double heading = robot.heading();
 
@@ -103,8 +111,11 @@ public class Turret {
 
     public void update() {
         long now = System.nanoTime();
-        double current = getCurrentAngle();
+        int ticks = turretMotor.getCurrentPosition();
+        double current = ticks / TICKS_PER_DEGREE;
         double error = targetAngleDeg - current;
+        double turretVelDegPerSec = turretMotor.getVelocity() / TICKS_PER_DEGREE;
+        double p = 0, i = 0, d = 0, s = 0;   // kept out here so telemetry can show each term
 
         // First call (or after reset): no valid dt yet, just seed the state
         if (lastTimeNanos == 0) {
@@ -141,12 +152,10 @@ public class Turret {
             }
 
             // ---- D: on measured turret speed (no kick when the target jumps) ----
-            double turretVelDegPerSec = turretMotor.getVelocity() / TICKS_PER_DEGREE;
-
-            double p = kP * error;
-            double i = kI * integral;
-            double d = -kD * turretVelDegPerSec;
-            double s = kS * Math.signum(error);
+            p = kP * error;
+            i = kI * integral;
+            d = -kD * turretVelDegPerSec;
+            s = kS * Math.signum(error);
 
             power = p + i + d + s + ff;
         }
@@ -160,6 +169,31 @@ public class Turret {
         telemetry.addData("turret error", "%.2f°", error);
         telemetry.addData("turret target vel", "%.1f°/s", targetVelDegPerSec);
         telemetry.addData("turret power", "%.2f", power);
+
+        // ---- debug telemetry ----
+        String state;
+        if (Math.abs(error) < TOLERANCE_DEG) state = "ON TARGET";
+        else if (Math.abs(turretVelDegPerSec) < 2) state = "STALLED (has error, not moving)";
+        else state = "moving";
+        telemetry.addData("turret state", state);
+        telemetry.addData("turret ticks", ticks);
+        telemetry.addData("turret vel", "%.1f°/s", turretVelDegPerSec);
+        telemetry.addData("turret P/I/D/S/FF", "%.3f / %.3f / %.3f / %.3f / %.3f", p, i, d, s, ff);
+        telemetry.addData("turret current", "%.2f A", turretMotor.getCurrent(CurrentUnit.AMPS));
+        if (hasAimPoint && follower != null) {
+            // Where the encoder says the turret is pointing, compared with the aim point.
+            // If this reads ~0 but the turret is visibly off, the encoder and the turret disagree.
+            Pose robot = follower.pose();
+            double heading = robot.heading();
+            double pivotX = robot.x() + PIVOT_OFFSET_X_IN * Math.cos(heading) - PIVOT_OFFSET_Y_IN * Math.sin(heading);
+            double pivotY = robot.y() + PIVOT_OFFSET_X_IN * Math.sin(heading) + PIVOT_OFFSET_Y_IN * Math.cos(heading);
+            double pointing = heading + Math.toRadians(current);
+            double gx = aimX - pivotX;
+            double gy = aimY - pivotY;
+            double missIn = gx * Math.sin(pointing) - gy * Math.cos(pointing);   // + = pointing left of the goal
+            telemetry.addData("turret miss by encoder", "%.1f in %s of goal", Math.abs(missIn), missIn > 0 ? "left" : "right");
+            telemetry.addData("turret pointing (field)", "%.1f°", Math.toDegrees(AngleUnit.normalizeRadians(pointing)));
+        }
     }
 
     /** Clears the integral and timing state, e.g. after the turret has been disabled. */
