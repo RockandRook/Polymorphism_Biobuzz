@@ -20,6 +20,8 @@ public class Launcher {
     private Pose pos1, pos2;
 
     private double P,I,D,F;
+
+
     //PIDF stuff
     PIDFCoefficients pidfCoefficients;
 

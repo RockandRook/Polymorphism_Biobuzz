@@ -1,5 +1,8 @@
 package org.firstinspires.ftc.teamcode.OpModes.TeleOp;
 
+import com.qualcomm.robotcore.util.Range;
+import org.firstinspires.ftc.teamcode.LookupTable.LookupTable;
+
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
@@ -21,6 +24,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.Turret;
 
 public abstract class MainTeleOp extends LinearOpMode {
     protected Follower follower;
+    protected Servo hood;
     protected PoseFactory p = PoseFactory.degrees();
     protected Robot robot;
     protected Launcher launcher;
@@ -29,6 +33,8 @@ public abstract class MainTeleOp extends LinearOpMode {
     protected Transfer transfer;
     protected Servo flower;
     private boolean flowerReleased = true;
+
+    private boolean launcherOn = false;
     double driverHeading; //for where the driver is
 
     protected void initRobot() {
@@ -61,6 +67,15 @@ public abstract class MainTeleOp extends LinearOpMode {
         return red ? Poses.RED_GOAL_TOP : Poses.BLUE_GOAL_TOP;
     }
 
+    protected double distanceToGoal(Pose goal) {
+        Pose r = follower.pose();
+        double pivotX = r.x() + Turret.PIVOT_OFFSET_X_IN * Math.cos(r.heading())
+                - Turret.PIVOT_OFFSET_Y_IN * Math.sin(r.heading());
+        double pivotY = r.y() + Turret.PIVOT_OFFSET_X_IN * Math.sin(r.heading())
+                + Turret.PIVOT_OFFSET_Y_IN * Math.cos(r.heading());
+        return Math.hypot(goal.x() - pivotX, goal.y() - pivotY);
+    }
+
     public void runOpMode(){
         //init
         initDrive();
@@ -71,13 +86,14 @@ public abstract class MainTeleOp extends LinearOpMode {
         intake = robot.intake;
         waitForStart();
         initRobot();
+        long lastLoopNanos = System.nanoTime();
         while(opModeIsActive()){
             driveWithGamepad1();
             if(intakeToggle()){
                 intake.toggle();
             }
             if(launcherToggle()){
-                launcher.toggle();
+                launcherOn = !launcherOn;
             }
             if(shoot()){
                 transfer.startMotor();
@@ -88,6 +104,19 @@ public abstract class MainTeleOp extends LinearOpMode {
             Pose goal = closestGoal();
             turret.aimAtFieldPoint(goal);
 
+            double d = distanceToGoal(goal);
+            hood.setPosition(Range.clip(LookupTable.hood(d), 0.15, 0.55));
+            if (launcherOn) {
+                launcher.startLauncher(LookupTable.rpm(d) * 28 / 60.0);   // RPM -> ticks/s
+            } else {
+                launcher.stopLauncher();
+            }
+            double actualRpm = launcher.getMotor().getVelocity() * 60.0 / 28;
+            telemetry.addData("flywheel rpm", "%.0f / %.0f", actualRpm, LookupTable.rpm(d));
+
+            telemetry.addData("distance", "%.1f in %s", d, LookupTable.inRange(d) ? "" : "(OUTSIDE TABLE)");
+            telemetry.addData("table rpm / hood", "%.0f / %.2f", LookupTable.rpm(d), LookupTable.hood(d));
+
             updateFlowerServo();
             telemetry.addData("Servo Position", flower.getPosition());
             turret.update();
@@ -95,6 +124,11 @@ public abstract class MainTeleOp extends LinearOpMode {
             telemetry.addData("Aiming at point", goal.toString());
             telemetry.addData("Heading: ", Math.toDegrees(follower.pose().heading()));
             telemetry.addData("Pose: ", follower.pose().x() + " " + follower.pose().y());
+            // debug: how long one pass of this loop takes, and battery sag
+            long nowNanos = System.nanoTime();
+            telemetry.addData("loop time", "%.1f ms", (nowNanos - lastLoopNanos) / 1e6);
+            lastLoopNanos = nowNanos;
+            telemetry.addData("battery", "%.2f V", hardwareMap.voltageSensor.iterator().next().getVoltage());
             telemetry.update();
         }
     }

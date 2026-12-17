@@ -18,6 +18,10 @@ public class Transfer {
         intakeMotor1 = hardwareMap.get(DcMotor.class,"transfer");
     }
 
+    public void setPower(double power) {
+        intakeMotor1.setPower(power);
+    }
+
     public void startMotor(){
         intakeMotor1.setPower(1);
     }
