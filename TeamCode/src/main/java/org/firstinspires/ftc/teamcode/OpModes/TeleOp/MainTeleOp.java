@@ -15,12 +15,14 @@ import org.firstinspires.ftc.teamcode.PedroPathing.Poses;
 import org.firstinspires.ftc.teamcode.Subsystems.DoubleLauncher;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.Launcher;
+import org.firstinspires.ftc.teamcode.Subsystems.Robot;
 import org.firstinspires.ftc.teamcode.Subsystems.Transfer;
 import org.firstinspires.ftc.teamcode.Subsystems.Turret;
 
 public abstract class MainTeleOp extends LinearOpMode {
     protected Follower follower;
     protected PoseFactory p = PoseFactory.degrees();
+    protected Robot robot;
     protected Launcher launcher;
     protected Turret turret;
     protected Intake intake;
@@ -62,15 +64,15 @@ public abstract class MainTeleOp extends LinearOpMode {
     public void runOpMode(){
         //init
         initDrive();
-        launcher = new Launcher(hardwareMap,telemetry,follower);
-        turret = new Turret(hardwareMap,telemetry,follower);
-        transfer = new Transfer(hardwareMap,telemetry);
-        intake = new Intake(hardwareMap,telemetry);
+        robot = new Robot(hardwareMap,telemetry,follower);
+        launcher = robot.launcher;
+        turret = robot.turret;
+        transfer = robot.transfer;
+        intake = robot.intake;
         waitForStart();
         initRobot();
         while(opModeIsActive()){
             driveWithGamepad1();
-
             if(intakeToggle()){
                 intake.toggle();
             }
