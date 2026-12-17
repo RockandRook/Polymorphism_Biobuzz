@@ -1,11 +1,14 @@
 package org.firstinspires.ftc.teamcode.OpModes.Auto;
 
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+
 import org.firstinspires.ftc.teamcode.Other.Alliances;
 import org.firstinspires.ftc.teamcode.PedroPathing.Constants;
 
-public class Auto_Red_HiveUp_Solo {
-    public void runOpMode(){
-        Constants.alliance = Alliances.RED
-        ;
+@Autonomous(name = "Red, Hive Up, Solo")
+public class Auto_Red_HiveUp_Solo extends MainAuto_Up_Solo{
+    @Override
+    public Alliances alliance(){
+        return Alliances.RED;
     }
 }
