@@ -80,7 +80,7 @@ public abstract class MainTeleOp extends LinearOpMode {
         launcher = new Launcher(hardwareMap,telemetry,follower);
         turret = new Turret(hardwareMap,telemetry,follower);
         transfer = new Transfer(hardwareMap,telemetry);
-        intake = new Intake(hardwareMap,telemetry,transfer);
+        intake = new Intake(hardwareMap,telemetry);
         hood = hardwareMap.get(Servo.class, "hood");
         waitForStart();
         initRobot();
