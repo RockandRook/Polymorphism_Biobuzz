@@ -4,6 +4,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
 
@@ -24,9 +25,9 @@ public class Turret {
     public static final double PIVOT_OFFSET_Y_IN = 0;
 
     // ---- PIDF gains (public static so a tuning OpMode can change them live) ----
-    public static double kP = 0.02;      // power per degree of error
+    public static double kP = 0.01;      // power per degree of error
     public static double kI = 0.01;      // power per (degree * second) of accumulated error
-    public static double kD = 0.0005;    // power per degree/second of turret speed (damping)
+    public static double kD = 0.001;    // power per degree/second of turret speed (damping)
     public static double kS = 0.04;      // static friction: minimum power to get the turret moving
     public static double kV = 0.0013;    // power per degree/second of target speed
                                          // (~1 / free speed: 435 rpm / 3.5 = ~745 deg/s)
@@ -56,6 +57,7 @@ public class Turret {
     public Turret(HardwareMap hardwareMap, Telemetry telemetry, Follower follower){
         this.telemetry = telemetry;
         turretMotor = hardwareMap.get(DcMotorEx.class, "turret");
+        turretMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         turretMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         turretMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         turretMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);

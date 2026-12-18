@@ -10,12 +10,13 @@ public class FlowerRamp {
     private Telemetry telemetry;
     private HardwareMap hardwareMap;
     private Servo servo;
-    private double downPos;
-    private double upPos;
+    private final double downPos = 1;
+    private final double upPos = 0.05;
     private boolean up;
     public FlowerRamp(HardwareMap hardwareMap,Telemetry telemetry){
         this.hardwareMap = hardwareMap;
         this.telemetry = telemetry;
+        this.servo = hardwareMap.get(Servo.class, "flower");
     }
     public void up(){
         servo.setPosition(upPos);

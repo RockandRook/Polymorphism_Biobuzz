@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.LookupTable;
 
 import org.firstinspires.ftc.teamcode.PedroPathing.Poses;
+import org.firstinspires.ftc.teamcode.Subsystems.FlowerRamp;
 import org.firstinspires.ftc.teamcode.Subsystems.Transfer;
 import org.firstinspires.ftc.teamcode.Subsystems.Turret;
 
@@ -64,6 +65,8 @@ public class LookupTableTester extends MainTeleOp {
     public void runOpMode() {
         //  same setup as MainTeleOp (follower, turret, transfer, intake)
         initDrive();
+        FlowerRamp flower = new FlowerRamp(hardwareMap, telemetry);
+        flower.up();
         turret = new Turret(hardwareMap, telemetry, follower);
         transfer = new Transfer(hardwareMap, telemetry);
         intake = new Intake(hardwareMap, telemetry);

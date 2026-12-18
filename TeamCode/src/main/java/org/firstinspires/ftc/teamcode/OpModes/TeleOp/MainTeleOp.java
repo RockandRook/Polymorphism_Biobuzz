@@ -31,7 +31,6 @@ public abstract class MainTeleOp extends LinearOpMode {
     protected Turret turret;
     protected Intake intake;
     protected Transfer transfer;
-    private boolean flowerReleased = true;
 
     private boolean launcherOn = false;
     double driverHeading; //for where the driver is
