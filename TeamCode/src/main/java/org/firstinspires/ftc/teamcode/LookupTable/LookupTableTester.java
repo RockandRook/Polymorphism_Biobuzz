@@ -19,8 +19,6 @@ import org.firstinspires.ftc.teamcode.Subsystems.Transfer;
 import org.firstinspires.ftc.teamcode.Subsystems.Turret;
 
 import java.util.Locale;
-//2500, 28 in, 0.19 hood angle
-//2500, 40 in, 0.15 hood angle
 /**
  * Fill the hood lookup table: distance x flywheel RPM -> hood position.
  *
@@ -45,9 +43,9 @@ public class LookupTableTester extends MainTeleOp {
     private static final double START_RPM = 2500;
     private static final double MIN_RPM = 1000, MAX_RPM = 6000;
 
-    // Hood: inverted, 0.55 = lowest angle, 0.15 = highest
-    private static final double HOOD_LOW_ANGLE  = 0.55;
-    private static final double HOOD_HIGH_ANGLE = 0.15;
+    // Hood: inverted, 0.48 = lowest angle, 0.08 = highest
+    private static final double HOOD_LOW_ANGLE  = 0.48;
+    private static final double HOOD_HIGH_ANGLE = 0.08;
 
     // Flywheel: encoder ticks per ONE WHEEL TURN
     private static final double FLYWHEEL_TICKS_PER_REV = 28;
@@ -131,7 +129,8 @@ public class LookupTableTester extends MainTeleOp {
             //aim, hood, shoot
             Pose goal = Poses.BLUE_GOAL_BOTTOM;
             turret.aimAtFieldPoint(goal);
-            hood.setPosition(hoodPos); // aiming at our closest goal (in MainTeleOp)
+            hood.setPosition(hoodPos);
+            telemetry.addData("Aiming at point",goal.toString());
             if (shoot() && ready) transfer.startMotor(); else transfer.stopMotor();
 
             // distance from the turret pivot to the goal calculations

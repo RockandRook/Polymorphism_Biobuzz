@@ -82,6 +82,7 @@ public class Turret {
         telemetry.addData("Desired angle",Math.toDegrees(fieldAngleRad));
         double robotCentricRad = AngleUnit.normalizeRadians(fieldAngleRad - heading);
         double desiredDeg = Math.toDegrees(robotCentricRad);   // (-180, 180]
+        telemetry.addData("Robot angle",follower.pose().heading());
 
         double current = getCurrentAngle();
         double best = targetAngleDeg;       // fallback: keep the old target
