@@ -9,6 +9,9 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.LookupTable.LookupTable;
+import org.firstinspires.ftc.teamcode.PedroPathing.Constants;
+import org.firstinspires.ftc.teamcode.PedroPathing.Poses;
 
 public class Launcher {
     private Telemetry telemetry;
@@ -36,7 +39,7 @@ public class Launcher {
     }
 
     public double neededVelocity() {
-        return 1000.0; //temporary
+        return Constants.toTPS(LookupTable.rpm(follower.pose().distance(Poses.closestGoal(follower)))); //temporary
     }
 
     public void setDirection(DcMotorSimple.Direction direction){

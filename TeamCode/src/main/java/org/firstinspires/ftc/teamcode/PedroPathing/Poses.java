@@ -1,7 +1,10 @@
 package org.firstinspires.ftc.teamcode.PedroPathing;
 
 import com.pedropathing.api.PoseFactory;
+import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
+
+import org.firstinspires.ftc.teamcode.Other.Alliances;
 
 public class Poses {
     public static final PoseFactory p = PoseFactory.degrees();
@@ -38,4 +41,12 @@ public class Poses {
     public static final Pose BLUE_GOAL_BOTTOM = p.of(length - 58,56,270);
     //public static final Pose BLUE_GOAL_TOP = p.of(7*length/12,7*length/12,90);
     public static final Pose BLUE_GOAL_TOP = p.of(length - 58,length-56,90);
+
+
+    /** Same goal choice the TeleOp uses. */
+    public static Pose closestGoal(Follower follower) {
+        boolean red = Constants.alliance == Alliances.RED;
+        if (follower.pose().y() < 70.75) return red ? RED_GOAL_BOTTOM : BLUE_GOAL_BOTTOM;
+        return red ? RED_GOAL_TOP : BLUE_GOAL_TOP;
+    }
 }

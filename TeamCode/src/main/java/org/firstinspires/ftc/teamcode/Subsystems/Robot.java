@@ -15,6 +15,7 @@ public class Robot {
     public Intake intake;
     public Transfer transfer;
     public Turret turret;
+    public FlowerRamp flowerRamp;
 
     public Robot(HardwareMap hardwareMap, Telemetry telemetry, Follower follower){
         this.hardwareMap = hardwareMap;

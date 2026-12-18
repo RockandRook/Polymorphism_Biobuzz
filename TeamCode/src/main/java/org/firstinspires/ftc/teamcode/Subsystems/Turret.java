@@ -14,7 +14,7 @@ public class Turret {
     private final DcMotorEx turretMotor;
     private double targetAngleDeg;
     // 13.7:1 motor (384.5 ticks/rev) * 3.5:1 external reduction
-    private static final double TICKS_PER_DEGREE = 1345.75 / 360.0;
+    private static final double TICKS_PER_DEGREE = ((77.0/33.0)*4096.0) / 360.0;
     private static final double MIN_ANGLE_DEG = -165;
     private static final double MAX_ANGLE_DEG = 200;
 

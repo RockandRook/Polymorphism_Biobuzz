@@ -13,6 +13,8 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -34,30 +36,32 @@ public abstract class MainAuto_Up_Solo extends LinearOpMode {
         while(opModeIsActive()){
             follower.update();
             Scheduler.execute();
-
             telemetry.addData("X", follower.pose().x());
             telemetry.addData("Y", follower.pose().y());
             telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
             telemetry.addData("Follower Mode", follower.mode());
             telemetry.update();
-
         }
     }
 
     private Command autoRoutine() {
         return sequential(
-                //Shoot
+                instant(()->{robot.intake.startMotor();robot.launcher.startLauncher();}),
+                waitMs(1000),
+                robot.transfer.run(1000),
                 follow(follower, Paths.grabCorner(alliance())),
-                //Shoot
+                robot.transfer.run(1000),
                 follow(follower,Paths.goToFlower1(alliance())),
-                //Put down ramp
+                instant(()->{robot.flowerRamp.down();}),
                 follow(follower,Paths.pickUp1(alliance())),
+                waitMs(1000),
                 follow(follower,Paths.toShootPos(alliance())),
-                //Put up ramp
-                //Shoot
+                instant(()->{robot.flowerRamp.up();}),
+                robot.transfer.run(1000),
                 follow(follower,Paths.goToFlower2(alliance())),
                 follow(follower,Paths.pickUp2(alliance())),
-                //Shoot
+                waitMs(1000),
+                robot.transfer.run(1000),
                 follow(follower,Paths.park(alliance()))
         );
     }

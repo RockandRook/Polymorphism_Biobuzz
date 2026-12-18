@@ -18,7 +18,7 @@ public class JustinControls extends MainTeleOp{
 
     @Override
     public boolean flowerRamp() {
-        return gamepad2.circleWasPressed();
+        return gamepad1.leftBumperWasPressed();
     }
 
     @Override

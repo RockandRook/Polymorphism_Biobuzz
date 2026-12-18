@@ -31,17 +31,10 @@ public abstract class MainTeleOp extends LinearOpMode {
     protected Turret turret;
     protected Intake intake;
     protected Transfer transfer;
-    protected Servo flower;
     private boolean flowerReleased = true;
 
     private boolean launcherOn = false;
     double driverHeading; //for where the driver is
-
-    protected void initRobot() {
-
-        flower = hardwareMap.get(Servo.class, "flower");
-        flower.setPosition(0.05); //set to 0.05
-    }
 
     protected void initDrive() {
         follower = Constants.create(hardwareMap);
@@ -60,12 +53,6 @@ public abstract class MainTeleOp extends LinearOpMode {
         ManualDrive.driveOrHold(follower, powers);
     }
 
-    /** Same goal choice the TeleOp uses. */
-    protected Pose closestGoal() {
-        boolean red = Constants.alliance == Alliances.RED;
-        if (follower.pose().y() < 70.75) return red ? Poses.RED_GOAL_BOTTOM : Poses.BLUE_GOAL_BOTTOM;
-        return red ? Poses.RED_GOAL_TOP : Poses.BLUE_GOAL_TOP;
-    }
 
     protected double distanceToGoal(Pose goal) {
         Pose r = follower.pose();
@@ -85,12 +72,15 @@ public abstract class MainTeleOp extends LinearOpMode {
         transfer = robot.transfer;
         intake = robot.intake;
         waitForStart();
-        initRobot();
+        robot.flowerRamp.up();
         long lastLoopNanos = System.nanoTime();
         while(opModeIsActive()){
             driveWithGamepad1();
             if(intakeToggle()){
                 intake.toggle();
+            }
+            if(intake.running()){
+                transfer.startMotor(0.5);
             }
             if(launcherToggle()){
                 launcherOn = !launcherOn;
@@ -101,13 +91,13 @@ public abstract class MainTeleOp extends LinearOpMode {
                 transfer.stopMotor();
             }
 
-            Pose goal = closestGoal();
+            Pose goal = Poses.closestGoal(follower);
             turret.aimAtFieldPoint(goal);
 
             double d = distanceToGoal(goal);
             hood.setPosition(Range.clip(LookupTable.hood(d), 0.15, 0.55));
             if (launcherOn) {
-                launcher.startLauncher(LookupTable.rpm(d) * 28 / 60.0);   // RPM -> ticks/s
+                launcher.startLauncher();   // RPM -> ticks/s
             } else {
                 launcher.stopLauncher();
             }
@@ -116,9 +106,6 @@ public abstract class MainTeleOp extends LinearOpMode {
 
             telemetry.addData("distance", "%.1f in %s", d, LookupTable.inRange(d) ? "" : "(OUTSIDE TABLE)");
             telemetry.addData("table rpm / hood", "%.0f / %.2f", LookupTable.rpm(d), LookupTable.hood(d));
-
-            updateFlowerServo();
-            telemetry.addData("Servo Position", flower.getPosition());
             turret.update();
             follower.update();
             telemetry.addData("Aiming at point", goal.toString());
@@ -130,18 +117,6 @@ public abstract class MainTeleOp extends LinearOpMode {
             lastLoopNanos = nowNanos;
             telemetry.addData("battery", "%.2f V", hardwareMap.voltageSensor.iterator().next().getVoltage());
             telemetry.update();
-        }
-    }
-    // for (opModeIsActive()) loop
-    protected void updateFlowerServo() {
-        if (gamepad1.leftBumperWasPressed()) {
-            flowerReleased = !flowerReleased;
-        }
-
-        if (!flowerReleased) {
-            flower.setPosition(0.05);
-        } else {
-            flower.setPosition(1);
         }
     }
 

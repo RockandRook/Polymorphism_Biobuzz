@@ -90,4 +90,7 @@ public class Constants {
     public static final double halfLength = length/2;
     public static final double fieldLength = 141.5;
     public static Alliances alliance = Alliances.BLUE;
+    public static double toTPS(double rpm){
+        return rpm*28/60;
+    }
 }
