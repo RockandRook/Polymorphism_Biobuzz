@@ -25,5 +25,6 @@ public class Robot {
         intake = new Intake(hardwareMap,telemetry);
         transfer = new Transfer(hardwareMap,telemetry);
         turret = new Turret(hardwareMap, telemetry, follower);
+        flowerRamp = new FlowerRamp(hardwareMap, telemetry);
     }
 }

@@ -70,6 +70,7 @@ public abstract class MainTeleOp extends LinearOpMode {
         turret = robot.turret;
         transfer = robot.transfer;
         intake = robot.intake;
+        hood = hardwareMap.get(Servo.class, "hood");
         waitForStart();
         robot.flowerRamp.up();
         long lastLoopNanos = System.nanoTime();
