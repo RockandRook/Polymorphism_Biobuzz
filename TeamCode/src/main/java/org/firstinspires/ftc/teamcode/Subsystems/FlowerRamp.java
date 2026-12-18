@@ -10,8 +10,8 @@ public class FlowerRamp {
     private Telemetry telemetry;
     private HardwareMap hardwareMap;
     private Servo servo;
-    private final double downPos = 1;
-    private final double upPos = 0.05;
+    private final double downPos = 0.05;
+    private final double upPos = 1;
     private boolean up;
     public FlowerRamp(HardwareMap hardwareMap,Telemetry telemetry){
         this.hardwareMap = hardwareMap;
