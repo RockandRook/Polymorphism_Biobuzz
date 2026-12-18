@@ -1,4 +1,10 @@
-/*package org.firstinspires.ftc.teamcode.LookupTable;
+package org.firstinspires.ftc.teamcode.LookupTable;
+
+import org.firstinspires.ftc.teamcode.PedroPathing.Poses;
+import org.firstinspires.ftc.teamcode.Subsystems.Transfer;
+import org.firstinspires.ftc.teamcode.Subsystems.Turret;
+
+import java.util.Locale;
 
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -32,11 +38,10 @@ import java.util.Locale;
  *
  * Drive until "distance to goal" matches the row, then tune each RPM.
  */
-/*
 @TeleOp(name = "LookupTableTesting")
 public class LookupTableTester extends MainTeleOp {
 
-    private static final double[] DIST = {28, 36, 46, 60, 75, 80};       // inches (turret pivot to goal)
+    private static final double[] DIST = {28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 68, 72, 76, 80};       // inches (turret pivot to goal)
     private static final double START_RPM = 2500;
     private static final double MIN_RPM = 1000, MAX_RPM = 6000;
 
@@ -50,12 +55,12 @@ public class LookupTableTester extends MainTeleOp {
     // 0 = use the motor's default settings (what was overshooting)
 
     private final double[] bestRpm = new double[DIST.length]; // now we only record the best hood angle & rpm
-                                                              // we will lerp between those later
+    // we will lerp between those later
     private final double[] bestHood = new double[DIST.length];
     private final boolean[] saved = new boolean[DIST.length];
 
     // previous button states to tell if another has been "pressed"
-    private boolean prevA, prevY, prevLB, prevRB, prevUp, prevDown, prevLeft, prevRight, prevLT, prevRT;
+    private boolean prevA, prevLB, prevRB, prevUp, prevDown, prevLeft, prevRight, prevLT, prevRT;
 
     @Override
     public void runOpMode() {
@@ -111,13 +116,8 @@ public class LookupTableTester extends MainTeleOp {
                 status = String.format(Locale.US, "Saved %.0f in: %.0f rpm, hood %.2f%s",
                         DIST[row], rpm, hoodPos, atLimit ? "  (hood at LIMIT: change RPM instead)" : "");
             }
-            if (pressed(gamepad2.y, prevY)) { // printing as java code to directly paste into our LookupTable
-                RobotLog.ii("LookupTable", "\n" + arraysAsJava());
-                status = allSaved() ? "Printed grid (Logcat tag LookupTable)"
-                        : "Printed - some cells NOT saved yet";
-            }
             //set prev states for next loop
-            prevA = gamepad2.a; prevY = gamepad2.y;
+            prevA = gamepad2.a;
             prevLB = gamepad2.left_bumper; prevRB = gamepad2.right_bumper;
             prevUp = gamepad2.dpad_up; prevDown = gamepad2.dpad_down;
             prevLeft = gamepad2.dpad_left; prevRight = gamepad2.dpad_right;
@@ -129,7 +129,7 @@ public class LookupTableTester extends MainTeleOp {
             boolean ready = Math.abs(actualRpm - rpm) <= rpm * READY_TOLERANCE;
 
             //aim, hood, shoot
-            Pose goal = closestGoal();
+            Pose goal = Poses.BLUE_GOAL_BOTTOM;
             turret.aimAtFieldPoint(goal);
             hood.setPosition(hoodPos); // aiming at our closest goal (in MainTeleOp)
             if (shoot() && ready) transfer.startMotor(); else transfer.stopMotor();
@@ -168,20 +168,6 @@ public class LookupTableTester extends MainTeleOp {
 
     /** Grid as Java, ready to paste into new LookupTable(DIST, RPM, ...). */
 
-/*
-    private String arraysAsJava() { // just make saved data print as java code for lazy copy paste into LookupTable
-        StringBuilder d = new StringBuilder("double[] DIST     = {");
-        StringBuilder r = new StringBuilder("double[] BEST_RPM = {");
-        StringBuilder h = new StringBuilder("double[] HOOD     = {");
-        for (int i = 0; i < DIST.length; i++) {
-            String sep = (i < DIST.length - 1) ? ", " : "";
-            d.append(String.format(Locale.US, "%.0f", DIST[i])).append(sep);
-            r.append(String.format(Locale.US, "%.0f", bestRpm[i])).append(sep);
-            h.append(String.format(Locale.US, "%.3f", bestHood[i])).append(sep);
-        }
-        return d.append("};\n").append(r).append("};\n").append(h).append("};").toString();
-    }
-
     private boolean allSaved() {
         for (boolean s : saved) if (!s) return false;
         return true;
@@ -189,7 +175,7 @@ public class LookupTableTester extends MainTeleOp {
 
     /** True only on the loop the button goes from up to down. */
 
-/*
+
     private static boolean pressed(boolean now, boolean before) {
         return now && !before;
     }
@@ -201,4 +187,3 @@ public class LookupTableTester extends MainTeleOp {
     @Override public boolean localizationButton() { return false; }
     @Override public boolean shoot()              { return gamepad1.right_trigger > 0.5; }
 }
-*/
