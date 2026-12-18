@@ -25,8 +25,8 @@ public class Turret {
     public static final double PIVOT_OFFSET_Y_IN = 0;
 
     // ---- PIDF gains (public static so a tuning OpMode can change them live) ----
-    public static double kP = 0.01;      // power per degree of error
-    public static double kI = 0.01;      // power per (degree * second) of accumulated error
+    public static double kP = 0.009;      // power per degree of error
+    public static double kI = 0.0001;      // power per (degree * second) of accumulated error
     public static double kD = 0.001;    // power per degree/second of turret speed (damping)
     public static double kS = 0.04;      // static friction: minimum power to get the turret moving
     public static double kV = 0.0013;    // power per degree/second of target speed
@@ -35,7 +35,7 @@ public class Turret {
     public static double I_ZONE_DEG = 10;      // only integrate when this close to target
     public static double MAX_I_POWER = 0.15;   // cap on the integral term's contribution
     public static double MAX_POWER = 0.9;
-    public static double TOLERANCE_DEG = 0.5;
+    public static double TOLERANCE_DEG = 1.0;
     // Target jumps bigger than this in one loop are a wrap/new command, not motion to follow
     private static final double MAX_TARGET_STEP_DEG = 45;
     private static final double TARGET_VEL_SMOOTHING = 0.5; // 0 = no smoothing, closer to 1 = more

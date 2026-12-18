@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.Testing;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -20,11 +21,14 @@ import java.util.Locale;
  * SETUP: point the turret straight forward before INIT (that becomes 0°). The robot stays still;
  * the turret swings up to ±110°, so keep hands and wires clear. Use a charged battery.
  *
- * What it does (about 2 minutes):
- *   1. Friction: slowly ramps power each way until the turret starts moving (breakaway power).
- *   2. Speed vs power: runs across the range at several powers, fits power = kS + kV * speed.
- *   3. Relay test: bang-bang oscillation around 0° gives the ultimate gain and period,
- *      turned into starting PID gains (Ziegler-Nichols "no overshoot").
+ * What it does (about 3 minutes):
+ *   1. Resistance map: at 11 angles from -100° to +100°, slowly ramps power each way until the
+ *      turret starts moving. Finds the normal friction and any stiff section (like the cable
+ *      spring), and warns if that section needs more power than the controller can give.
+ *   2. Speed vs power: runs across the range at several powers, fits power = kS + kV * speed
+ *      (ignoring readings taken in a stiff section).
+ *   3. Relay test: bang-bang oscillation around 0° (or the nearest normal spot) gives the ultimate
+ *      gain and period, turned into starting PID gains (Ziegler-Nichols "no overshoot").
  *   4. Step tests with the real Turret controller: adjusts kP / kD / kI over a few rounds,
  *      keeping the best set (fast settling, little overshoot).
  *   5. Tracking test: follows a moving target and corrects kV so the turret doesn't lag.
@@ -34,6 +38,7 @@ import java.util.Locale;
  * the original gains are restored when you press STOP. Nothing is saved automatically.
  */
 @TeleOp(name = "Turret PIDF Autotuner", group = "Test")
+@Disabled
 public class TurretAutotuner extends LinearOpMode {
 
     private static final double SAFE_DEG = 110;      // tests stay inside ±this
@@ -56,6 +61,8 @@ public class TurretAutotuner extends LinearOpMode {
     private double prevAngleT = -1;
     private double brakeSecs = 0.15;     // stopping distance ~ speed * brakeSecs, learned during tests
     private double moveMinPower = 0.08;  // minimum power used when repositioning
+    private final List<Double> stiffSpots = new ArrayList<>();   // angles with extra resistance
+    private static final double STIFF_MARGIN_DEG = 15;           // treat this close to a stiff spot as stiff
 
     private double origP, origI, origD, origS, origV;
 
@@ -112,14 +119,51 @@ public class TurretAutotuner extends LinearOpMode {
     // ------------------------------------------------------------------ phase 1 and 2: kS, kV
 
     private double[] measureFeedforward() {
-        phase = "1/5 Friction (breakaway power)";
-        int[] dirs = {1, -1, 1, -1};
-        double[] bk = new double[dirs.length];
-        for (int i = 0; i < dirs.length; i++) bk[i] = breakaway(dirs[i]);
-        double breakaway = mean(bk);
+        phase = "1/5 Resistance map (breakaway power)";
+        double[] spots = {-100, -80, -60, -40, -20, 0, 20, 40, 60, 80, 100};
+        double[] left = new double[spots.length];
+        double[] right = new double[spots.length];
+        double[] all = new double[2 * spots.length];
+        for (int i = 0; i < spots.length; i++) {
+            moveTo(spots[i]);
+            left[i] = breakaway(1);
+            right[i] = breakaway(-1);
+            all[2 * i] = left[i];
+            all[2 * i + 1] = right[i];
+            moveMinPower = Range.clip(median(all, 2 * i + 2) * 1.1, 0.05, 0.35);
+        }
+        double breakaway = median(all, all.length);   // normal friction, unaffected by a stiff section
         moveMinPower = Range.clip(breakaway * 1.1, 0.05, 0.35);
-        results.add(String.format(Locale.US, "Breakaway: %.3f (left %.3f, right %.3f)",
-                breakaway, (bk[0] + bk[2]) / 2, (bk[1] + bk[3]) / 2));
+        results.add(String.format(Locale.US, "Normal breakaway: %.3f", breakaway));
+
+        double stiffThreshold = Math.max(0.04, 0.3 * breakaway);
+        double maxExtra = 0;
+        StringBuilder where = new StringBuilder();
+        for (int i = 0; i < spots.length; i++) {
+            double extraLeft = left[i] - breakaway;
+            double extraRight = right[i] - breakaway;
+            double extra = Math.max(extraLeft, extraRight);
+            if (extra > stiffThreshold) {
+                stiffSpots.add(spots[i]);
+                maxExtra = Math.max(maxExtra, extra);
+                where.append(String.format(Locale.US, " %.0f°(%s +%.2f)", spots[i],
+                        extraLeft > extraRight ? "turning left" : "turning right", extra));
+            }
+        }
+        if (stiffSpots.isEmpty()) {
+            results.add("No stiff section found from -100° to +100°.");
+        } else {
+            results.add("Stiff at:" + where);
+            if (maxExtra > 0.8 * Turret.MAX_I_POWER) {
+                results.add(String.format(Locale.US,
+                        "WARNING: needs +%.2f power, near/over the integral cap MAX_I_POWER %.2f.",
+                        maxExtra, Turret.MAX_I_POWER));
+                results.add("The turret may stop short there. Raise MAX_I_POWER above that.");
+            } else {
+                results.add(String.format(Locale.US, "Extra +%.2f is within the integral cap (MAX_I_POWER %.2f).",
+                        maxExtra, Turret.MAX_I_POWER));
+            }
+        }
 
         phase = "2/5 Speed vs power (kS, kV)";
         double[] extra = {0.05, 0.10, 0.18, 0.28, 0.40};
@@ -206,13 +250,18 @@ public class TurretAutotuner extends LinearOpMode {
         double stopDist = (angle() - cutAngle) * dir;
         if (cutSpeed > 30) brakeSecs = Math.max(brakeSecs, 1.3 * stopDist / cutSpeed);
 
-        // steady speed = slope of angle vs time over the last 40% of the run (after accelerating)
+        // steady speed = slope of angle vs time over the last 40% of the run (after accelerating),
+        // skipping readings in a stiff section; if that leaves too few, use them all
         double tEnd = samples.get(samples.size() - 1)[0];
         int n = 0;
         double sx = 0, sy = 0, sxx = 0, sxy = 0;
-        for (double[] s : samples) {
-            if (s[0] < 0.6 * tEnd) continue;
-            n++; sx += s[0]; sy += s[1]; sxx += s[0] * s[0]; sxy += s[0] * s[1];
+        for (int pass = 0; pass < 2 && n < 4; pass++) {
+            n = 0; sx = 0; sy = 0; sxx = 0; sxy = 0;
+            for (double[] s : samples) {
+                if (s[0] < 0.6 * tEnd) continue;
+                if (pass == 0 && nearStiff(s[1])) continue;
+                n++; sx += s[0]; sy += s[1]; sxx += s[0] * s[0]; sxy += s[0] * s[1];
+            }
         }
         if (n < 4) return -1;
         double speed = Math.abs((n * sxy - sx * sy) / (n * sxx - sx * sx));
@@ -224,12 +273,17 @@ public class TurretAutotuner extends LinearOpMode {
 
     private double[] relayTest(double kS) {
         phase = "3/5 Relay oscillation (starting PID)";
-        double h = 0.6;   // hysteresis in degrees, above encoder resolution (0.27°)
+        double h = 0.6;   // hysteresis in degrees, above encoder resolution
         double d = 0.05;  // relay power on top of kS
+        double center = 0;   // nearest normal spot to 0°, so the spring doesn't skew the test
+        for (double c : new double[]{0, -20, 20, -40, 40, -60, 60}) {
+            if (!nearStiff(c)) { center = c; break; }
+        }
+        if (center != 0) results.add(String.format(Locale.US, "Relay test moved to %.0f° (0° is stiff)", center));
         for (int attempt = 0; attempt < 6; attempt++) {
-            moveTo(0);
+            moveTo(center);
             settle();
-            double[] r = relay(kS, d, h);   // {amplitude, period}, or null if it didn't oscillate
+            double[] r = relay(kS, d, h, center);   // {amplitude, period}, or null if no oscillation
             if (r == null) { d *= 1.8; continue; }
             if (r[0] > 15) { d *= 0.5; continue; }
             if (r[0] < 1.5) { d *= 1.8; continue; }
@@ -241,7 +295,7 @@ public class TurretAutotuner extends LinearOpMode {
         throw new Abort("Relay test never gave a clean oscillation.");
     }
 
-    private double[] relay(double kS, double d, double h) {
+    private double[] relay(double kS, double d, double h, double center) {
         int state = 1;
         int switches = 0;
         List<Double> upTimes = new ArrayList<>();
@@ -249,8 +303,9 @@ public class TurretAutotuner extends LinearOpMode {
         double hi = -1e9, lo = 1e9;
         double t0 = now();
         while (switches < 16) {
-            double a = angle();
-            check(a);
+            double abs = angle();
+            check(abs);
+            double a = abs - center;
             if (Math.abs(a) > 40) {   // oscillation too big: back off
                 motor.setPower(0);
                 settle();
@@ -576,9 +631,15 @@ public class TurretAutotuner extends LinearOpMode {
         return clock.seconds();
     }
 
-    private static double mean(double[] x) {
-        double s = 0;
-        for (double v : x) s += v;
-        return s / x.length;
+    private boolean nearStiff(double angleDeg) {
+        for (double s : stiffSpots) if (Math.abs(angleDeg - s) < STIFF_MARGIN_DEG) return true;
+        return false;
+    }
+
+    /** Median of the first n values. */
+    private static double median(double[] x, int n) {
+        double[] c = java.util.Arrays.copyOf(x, n);
+        java.util.Arrays.sort(c);
+        return n % 2 == 1 ? c[n / 2] : 0.5 * (c[n / 2 - 1] + c[n / 2]);
     }
 }
