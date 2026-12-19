@@ -8,8 +8,8 @@ public class LookupTable {
     private static final double[] BEST_RPM = {2350, 2375, 2475, 2540, 2675};
     private static final double[] HOOD = {0.48, 0.42, 0.40, 0.36, 0.32};
 
-    private static final double MAX_EXTRAP_IN = 12;   //how far past the table to trust the trend
-    private static final int SLOPE_POINTS = 3;        // end points used to estimate the slope
+    private static final double MAX_EXTRAP_IN = 18;   //how far past the table to trust the trend
+    private static final int SLOPE_POINTS = 2;        // end points used to estimate the slope
 
     public static double rpm(double distance)  { return lerp(BEST_RPM, distance); }
     public static double hood(double distance) { return lerp(HOOD, distance); }

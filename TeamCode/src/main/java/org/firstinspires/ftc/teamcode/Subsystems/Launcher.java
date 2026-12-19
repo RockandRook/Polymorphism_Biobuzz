@@ -39,7 +39,7 @@ public class Launcher {
     }
 
     public double neededVelocity() {
-        return Constants.toTPS(LookupTable.rpm(follower.pose().distance(Poses.closestGoal(follower)))); //temporary
+        return Constants.toTPS(LookupTable.rpm(follower.pose().distance(Poses.closestGoal(follower))));
     }
 
     public void setDirection(DcMotorSimple.Direction direction){

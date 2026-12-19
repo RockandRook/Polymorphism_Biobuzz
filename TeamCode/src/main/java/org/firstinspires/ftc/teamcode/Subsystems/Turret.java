@@ -50,6 +50,9 @@ public class Turret {
     private double targetVelDegPerSec = 0;
     private long lastTimeNanos = 0;
 
+    // Added to the encoder angle so the turret can be told where it is (see setAngleDegrees)
+    private double angleOffsetDeg = 0;
+
     // debug: the field point we were last told to aim at
     private boolean hasAimPoint = false;
     private double aimX, aimY;
@@ -115,7 +118,7 @@ public class Turret {
     public void update() {
         long now = System.nanoTime();
         int ticks = turretMotor.getCurrentPosition();
-        double current = ticks / TICKS_PER_DEGREE;
+        double current = ticks / TICKS_PER_DEGREE + angleOffsetDeg;
         double error = targetAngleDeg - current;
         double turretVelDegPerSec = turretMotor.getVelocity() / TICKS_PER_DEGREE;
         double p = 0, i = 0, d = 0, s = 0;   // kept out here so telemetry can show each term
@@ -211,7 +214,7 @@ public class Turret {
     }
 
     public double getCurrentAngle() {
-        return turretMotor.getCurrentPosition() / TICKS_PER_DEGREE;
+        return turretMotor.getCurrentPosition() / TICKS_PER_DEGREE + angleOffsetDeg;
     }
 
     public int getCurrentPosition() {
@@ -220,6 +223,18 @@ public class Turret {
 
     public void stop() {
         turretMotor.setPower(0);
+        resetController();
+    }
+    /**
+     * Tells the turret that it is currently pointing at newAngle (degrees, 0 = straight forward,
+     * + = left), without moving it. Use it to carry the turret angle from auto into teleop, or to
+     * re-zero mid-match (point the turret forward, then call setAngleDegrees(0)).
+     * The turret holds its current position until it gets a new target.
+     */
+    public void setAngleDegrees(double newAngle){
+        angleOffsetDeg = newAngle - turretMotor.getCurrentPosition() / TICKS_PER_DEGREE;
+        targetAngleDeg = Range.clip(newAngle, MIN_ANGLE_DEG, MAX_ANGLE_DEG);
+        lastError = 0;
         resetController();
     }
 }

@@ -37,7 +37,7 @@ public abstract class MainTeleOp extends LinearOpMode {
 
     protected void initDrive() {
         follower = Constants.create(hardwareMap);
-        follower.setPose(Poses.BLUE_START_DOWN);
+        follower.setPose(Poses.autoPose);
     }
 
     /** Field-centric drive from gamepad1. Call every loop (follower.update() is separate). */
@@ -53,21 +53,13 @@ public abstract class MainTeleOp extends LinearOpMode {
     }
 
 
-    protected double distanceToGoal(Pose goal) {
-        Pose r = follower.pose();
-        double pivotX = r.x() + Turret.PIVOT_OFFSET_X_IN * Math.cos(r.heading())
-                - Turret.PIVOT_OFFSET_Y_IN * Math.sin(r.heading());
-        double pivotY = r.y() + Turret.PIVOT_OFFSET_X_IN * Math.sin(r.heading())
-                + Turret.PIVOT_OFFSET_Y_IN * Math.cos(r.heading());
-        return Math.hypot(goal.x() - pivotX, goal.y() - pivotY);
-    }
-
     public void runOpMode(){
         //init
         initDrive();
         robot = new Robot(hardwareMap,telemetry,follower);
         launcher = robot.launcher;
         turret = robot.turret;
+        turret.setAngleDegrees(Poses.autoTurretAngle);
         transfer = robot.transfer;
         intake = robot.intake;
         hood = hardwareMap.get(Servo.class, "hood");
@@ -90,11 +82,17 @@ public abstract class MainTeleOp extends LinearOpMode {
             }else{
                 transfer.stopMotor();
             }
+            if(flowerRamp()){
+                robot.flowerRamp.toggle();
+            }
+            if(gamepad2.dpadUpWasPressed()){
+                Constants.alliance = (Constants.alliance == Alliances.RED) ? Alliances.RED : Alliances.BLUE;
+            }
 
             Pose goal = Poses.closestGoal(follower);
             turret.aimAtFieldPoint(goal);
 
-            double d = distanceToGoal(goal);
+            double d = Poses.distanceToGoal(goal,follower);
             hood.setPosition(Range.clip(LookupTable.hood(d), 0.15, 0.55));
             if (launcherOn) {
                 launcher.startLauncher();   // RPM -> ticks/s
@@ -113,9 +111,9 @@ public abstract class MainTeleOp extends LinearOpMode {
             telemetry.addData("Pose: ", follower.pose().x() + " " + follower.pose().y());
             // debug: how long one pass of this loop takes, and battery sag
             long nowNanos = System.nanoTime();
-            telemetry.addData("loop time", "%.1f ms", (nowNanos - lastLoopNanos) / 1e6);
+            //telemetry.addData("loop time", "%.1f ms", (nowNanos - lastLoopNanos) / 1e6);
             lastLoopNanos = nowNanos;
-            telemetry.addData("battery", "%.2f V", hardwareMap.voltageSensor.iterator().next().getVoltage());
+            //telemetry.addData("battery", "%.2f V", hardwareMap.voltageSensor.iterator().next().getVoltage());
             telemetry.update();
         }
     }

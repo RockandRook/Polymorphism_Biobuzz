@@ -1,8 +1,10 @@
 package org.firstinspires.ftc.teamcode.OpModes.Auto;
 
 import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.LookupTable.LookupTable;
 import org.firstinspires.ftc.teamcode.Other.Alliances;
 import org.firstinspires.ftc.teamcode.PedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.PedroPathing.Paths;
@@ -11,6 +13,8 @@ import org.firstinspires.ftc.teamcode.Subsystems.Robot;
 
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
+import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.Range;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.instant;
@@ -22,25 +26,35 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 public abstract class MainAuto_Up_Solo extends LinearOpMode {
     private Follower follower;
     protected Robot robot;
+    protected Servo hood;
 
     @Override
     public void runOpMode() throws InterruptedException {
         Scheduler.reset();
-
-        robot = new Robot(hardwareMap,telemetry,follower);
+        Constants.alliance = alliance();
         follower = Constants.create(hardwareMap);
+        robot = new Robot(hardwareMap,telemetry,follower);
         follower.setPose(alliance() == Alliances.RED ? Poses.RED_START_UP : Poses.BLUE_START_UP);
+        hood = hardwareMap.get(Servo.class, "hood");
+        waitForStart();
         schedule(autoRoutine());
         follower.update();
-        waitForStart();
+
         while(opModeIsActive()){
             follower.update();
+            Poses.autoPose = follower.pose();
             Scheduler.execute();
+            Pose goal = Poses.closestGoal(follower);
+            robot.turret.aimAtFieldPoint(goal);
+            robot.launcher.startLauncher();
+            double d = Poses.distanceToGoal(goal,follower);
+            hood.setPosition(Range.clip(LookupTable.hood(d), 0.15, 0.55));
             telemetry.addData("X", follower.pose().x());
             telemetry.addData("Y", follower.pose().y());
             telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
             telemetry.addData("Follower Mode", follower.mode());
             telemetry.update();
+            Poses.autoTurretAngle = robot.turret.getCurrentAngle();
         }
     }
 
