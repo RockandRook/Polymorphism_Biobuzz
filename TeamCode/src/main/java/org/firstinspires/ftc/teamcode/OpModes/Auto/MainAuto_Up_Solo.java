@@ -36,6 +36,8 @@ public abstract class MainAuto_Up_Solo extends LinearOpMode {
         robot = new Robot(hardwareMap,telemetry,follower);
         follower.setPose(alliance() == Alliances.RED ? Poses.RED_START_UP : Poses.BLUE_START_UP);
         hood = hardwareMap.get(Servo.class, "hood");
+        Poses.autoPose = follower.pose();
+        Poses.autoTurretAngle = robot.turret.getCurrentAngle();
         waitForStart();
         schedule(autoRoutine());
         follower.update();
@@ -46,6 +48,7 @@ public abstract class MainAuto_Up_Solo extends LinearOpMode {
             Scheduler.execute();
             Pose goal = Poses.closestGoal(follower);
             robot.turret.aimAtFieldPoint(goal);
+            robot.turret.update();   // runs the turret controller; aimAtFieldPoint only sets the target
             robot.launcher.startLauncher();
             double d = Poses.distanceToGoal(goal,follower);
             hood.setPosition(Range.clip(LookupTable.hood(d), 0.15, 0.55));

@@ -96,7 +96,7 @@ public abstract class MainTeleOp extends LinearOpMode {
             //dpad right is toggle field centric (lights will go purple)
             //dpad left is corner localize no heading
             if(gamepad2.dpadUpWasPressed()){
-                Constants.alliance = (Constants.alliance == Alliances.RED) ? Alliances.RED : Alliances.BLUE;
+                Constants.alliance = (Constants.alliance == Alliances.RED) ? Alliances.BLUE : Alliances.RED;
             }
             if(gamepad2.dpadDownWasPressed()){
                 follower.setPose((Constants.alliance == Alliances.RED) ? Poses.LOCALIZE_CORNER_TOPLEFT : Poses.LOCALIZE_CORNER_BOTTOMRIGHT);

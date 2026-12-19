@@ -87,8 +87,8 @@ public class Constants {
     //Front to back
     public static final double length = 12.91; //measured from cad, does not include intake
     public static final double frontExtra = 2.7; //measured from cad also, from front of wheels (halfLength) to intake front
-    public static final double halfWidth = width/2;
-    public static final double halfLength = length/2;
+    public static final double halfWidth = width/2.0;
+    public static final double halfLength = length/2.0;
     public static final double fieldLength = 141.5;
     public static Alliances alliance = Alliances.BLUE;
     public static double toTPS(double rpm){

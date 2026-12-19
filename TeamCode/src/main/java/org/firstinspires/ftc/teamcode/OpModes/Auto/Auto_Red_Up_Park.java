@@ -1,0 +1,22 @@
+package org.firstinspires.ftc.teamcode.OpModes.Auto;
+
+import static com.pedropathing.ivy.groups.Groups.sequential;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+
+import com.pedropathing.ivy.Command;
+import com.pedropathing.math.Pose;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+
+import org.firstinspires.ftc.teamcode.Other.Alliances;
+import org.firstinspires.ftc.teamcode.PedroPathing.Paths;
+import org.firstinspires.ftc.teamcode.PedroPathing.Poses;
+
+@Autonomous(name = "Red, Up, Park Only", group = "Simple", preselectTeleOp = "JustinControls")
+public class Auto_Red_Up_Park extends SimpleParkAuto {
+    @Override public Alliances alliance() { return Alliances.RED; }
+    @Override public Pose startPose() { return Poses.RED_START_UP; }
+    @Override public boolean shootPreload() { return false; }
+    @Override public Command route() {
+        return follow(follower, Paths.straightPark(Alliances.RED));
+    }
+}
