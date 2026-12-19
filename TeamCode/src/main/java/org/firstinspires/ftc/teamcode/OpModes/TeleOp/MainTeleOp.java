@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.OpModes.TeleOp;
 
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.teamcode.LookupTable.LookupTable;
 
@@ -66,6 +67,10 @@ public abstract class MainTeleOp extends LinearOpMode {
 
     public void runOpMode(){
         //init
+        // Bulk caching: one hub read per loop covers every encoder/velocity read, instead of one read each
+        for (LynxModule hub : hardwareMap.getAll(LynxModule.class)) {
+            hub.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
+        }
         initDrive();
         robot = new Robot(hardwareMap,telemetry,follower);
         launcher = robot.launcher;

@@ -39,7 +39,8 @@ public class Launcher {
     }
 
     public double neededVelocity() {
-        return Constants.toTPS(LookupTable.rpm(follower.pose().distance(Poses.closestGoal(follower))));
+        // Distance from the turret pivot (where the ball leaves), same as the hood and the teleop telemetry
+        return Constants.toTPS(LookupTable.rpm(Poses.distanceToGoal(Poses.closestGoal(follower), follower)));
     }
 
     public void setDirection(DcMotorSimple.Direction direction){
