@@ -16,6 +16,7 @@ public class Robot {
     public Transfer transfer;
     public Turret turret;
     public FlowerRamp flowerRamp;
+    public Indicators indicators;
 
     public Robot(HardwareMap hardwareMap, Telemetry telemetry, Follower follower){
         this.hardwareMap = hardwareMap;
@@ -26,5 +27,6 @@ public class Robot {
         transfer = new Transfer(hardwareMap,telemetry);
         turret = new Turret(hardwareMap, telemetry, follower);
         flowerRamp = new FlowerRamp(hardwareMap, telemetry);
+        indicators = new Indicators(hardwareMap, telemetry);
     }
 }

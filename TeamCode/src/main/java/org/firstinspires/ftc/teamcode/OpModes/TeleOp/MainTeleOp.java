@@ -21,6 +21,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.Launcher;
 import org.firstinspires.ftc.teamcode.Subsystems.Robot;
 import org.firstinspires.ftc.teamcode.Subsystems.Transfer;
 import org.firstinspires.ftc.teamcode.Subsystems.Turret;
+import org.firstinspires.ftc.teamcode.Subsystems.Indicators;
 
 public abstract class MainTeleOp extends LinearOpMode {
     protected Follower follower;
@@ -33,6 +34,7 @@ public abstract class MainTeleOp extends LinearOpMode {
     protected Transfer transfer;
 
     private boolean launcherOn = false;
+    private boolean isFieldCentric = true;
     double driverHeading; //for where the driver is
 
     protected void initDrive() {
@@ -43,12 +45,15 @@ public abstract class MainTeleOp extends LinearOpMode {
     /** Field-centric drive from gamepad1. Call every loop (follower.update() is separate). */
     protected void driveWithGamepad1() {
         driverHeading = (Constants.alliance == Alliances.RED) ? 0 : Math.PI;
-        DrivePowers powers = ManualDrive.fieldCentric(
+        DrivePowers powers =  isFieldCentric ? ManualDrive.fieldCentric(
                 -gamepad1.left_stick_y,
                 -gamepad1.left_stick_x,
                 -gamepad1.right_stick_x,
                 follower.pose().heading() - driverHeading
-        );
+        ) : new DrivePowers(
+                -gamepad1.left_stick_y,
+                -gamepad1.left_stick_x,
+                -gamepad1.right_stick_x);
         ManualDrive.driveOrHold(follower, powers);
     }
 
@@ -85,8 +90,27 @@ public abstract class MainTeleOp extends LinearOpMode {
             if(flowerRamp()){
                 robot.flowerRamp.toggle();
             }
+            //below is driver 2 helping code
+            //dpad up is change alliance
+            //dpad down is corner localize (with heading)
+            //dpad right is toggle field centric (lights will go purple)
+            //dpad left is corner localize no heading
             if(gamepad2.dpadUpWasPressed()){
                 Constants.alliance = (Constants.alliance == Alliances.RED) ? Alliances.RED : Alliances.BLUE;
+            }
+            if(gamepad2.dpadDownWasPressed()){
+                follower.setPose((Constants.alliance == Alliances.RED) ? Poses.LOCALIZE_CORNER_TOPLEFT : Poses.LOCALIZE_CORNER_BOTTOMRIGHT);
+                gamepad2.rumbleBlips(1);
+            }
+            if(gamepad2.dpadRightWasPressed()){
+                isFieldCentric = !isFieldCentric;
+                gamepad2.rumbleBlips(3);
+            }
+            if(gamepad2.dpadLeftWasPressed()){
+                double heading = follower.pose().heading();
+                follower.setPose((Constants.alliance == Alliances.RED) ? Poses.LOCALIZE_CORNER_TOPLEFT : Poses.LOCALIZE_CORNER_BOTTOMRIGHT);
+                follower.setHeading(heading); //restores previous heading
+                gamepad2.rumbleBlips(2);
             }
 
             Pose goal = Poses.closestGoal(follower);
@@ -110,10 +134,16 @@ public abstract class MainTeleOp extends LinearOpMode {
             telemetry.addData("Heading: ", Math.toDegrees(follower.pose().heading()));
             telemetry.addData("Pose: ", follower.pose().x() + " " + follower.pose().y());
             // debug: how long one pass of this loop takes, and battery sag
-            long nowNanos = System.nanoTime();
+            //long nowNanos = System.nanoTime();
             //telemetry.addData("loop time", "%.1f ms", (nowNanos - lastLoopNanos) / 1e6);
-            lastLoopNanos = nowNanos;
+            //lastLoopNanos = nowNanos;
             //telemetry.addData("battery", "%.2f V", hardwareMap.voltageSensor.iterator().next().getVoltage());
+
+            //indicator code here
+            if(!isFieldCentric){robot.indicators.setColor(Indicators.VIOLET);}
+            else if(Constants.alliance == Alliances.RED){robot.indicators.setColor(Indicators.RED);}
+            else {robot.indicators.setColor(Indicators.BLUE);}
+
             telemetry.update();
         }
     }

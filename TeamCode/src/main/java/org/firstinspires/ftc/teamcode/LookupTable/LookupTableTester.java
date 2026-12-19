@@ -37,7 +37,7 @@ import java.util.Locale;
  *
  * Drive until "distance to goal" matches the row, then tune each RPM.
  */
-@TeleOp(name = "LookupTableTesting")
+@TeleOp(name = "LookupTableTesting", group = "Tests")
 public class LookupTableTester extends MainTeleOp {
 
     private static final double[] DIST = {28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 68, 72, 76, 80};       // inches (turret pivot to goal)

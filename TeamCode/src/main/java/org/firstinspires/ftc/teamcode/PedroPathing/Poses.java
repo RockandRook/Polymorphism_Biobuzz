@@ -11,10 +11,10 @@ public class Poses {
     public static final PoseFactory p = PoseFactory.degrees();
     private static final double length = 141.5;
     //Origin is bottom left
-    public static final Pose CORNER_BOTTOMLEFT = p.of(Constants.halfWidth+1, Constants.halfLength, 180);
-    public static final Pose CORNER_BOTTOMRIGHT = p.of(length - Constants.halfWidth, Constants.halfLength, 0);
-    public static final Pose CORNER_TOPLEFT = p.of(Constants.halfWidth, length - Constants.halfLength, 180);
-    public static final Pose CORNER_TOPRIGHT = p.of(length - Constants.halfWidth - 1, length - Constants.halfLength, 0);
+    public static final Pose CORNER_BOTTOMLEFT = p.of(Constants.halfWidth+Constants.frontExtra, Constants.halfLength, 180); //for auto
+    public static final Pose LOCALIZE_CORNER_BOTTOMRIGHT = p.of(length - Constants.halfWidth, Constants.halfLength, 180); //for localization
+    public static final Pose LOCALIZE_CORNER_TOPLEFT = p.of(Constants.halfWidth, length - Constants.halfLength, 0); //for localization, put back of robot on wall
+    public static final Pose CORNER_TOPRIGHT = p.of(length - Constants.halfWidth - Constants.frontExtra, length - Constants.halfLength, 0); //for auto
     public static final Pose RED_START_UP = p.of(length / 3, Constants.halfLength, 180);
     public static final Pose RED_START_DOWN = p.of(length / 6, length - Constants.halfLength, 180);
     public static final Pose BLUE_START_UP = p.of(2 * length / 3, length - Constants.halfLength, 0);
