@@ -37,6 +37,12 @@ public abstract class MainTeleOp extends LinearOpMode {
     private boolean isFieldCentric = true;
     double driverHeading; //for where the driver is
 
+    /** How fast the gamepad2 bumpers turn the turret. */
+    public static double TURRET_JOG_DEG_PER_SEC = 15;
+    private boolean wasJogging = false;
+    private double jogTargetDeg = 0;
+    private long lastJogNanos = 0;
+
     protected void initDrive() {
         follower = Constants.create(hardwareMap);
         follower.setPose(Poses.autoPose);
@@ -71,6 +77,7 @@ public abstract class MainTeleOp extends LinearOpMode {
         waitForStart();
         robot.flowerRamp.up();
         long lastLoopNanos = System.nanoTime();
+        lastJogNanos = System.nanoTime();
         while(opModeIsActive()){
             driveWithGamepad1();
             if(intakeToggle()){
@@ -113,8 +120,32 @@ public abstract class MainTeleOp extends LinearOpMode {
                 gamepad2.rumbleBlips(2);
             }
 
+            //gamepad2 bumpers jog the turret (left = counter-clockwise); releasing them re-zeros it there
+            //gamepad2 x sets the turret target to 0 (straight forward)
+            long nowNanos = System.nanoTime();
+            double dt = Math.min((nowNanos - lastJogNanos) / 1e9, 0.1);   // cap so a slow loop can't jump the turret
+            lastJogNanos = nowNanos;
+            boolean jogging = gamepad2.left_bumper || gamepad2.right_bumper;
+            boolean zeroTurretPressed = gamepad2.xWasPressed();   // read every loop so old presses don't fire later
+
             Pose goal = Poses.closestGoal(follower);
-            turret.aimAtFieldPoint(goal);
+            if(jogging) {
+                if(!wasJogging) {
+                    jogTargetDeg = turret.getCurrentAngle();   // start from where the turret actually is
+                }
+                double direction = (gamepad2.left_bumper ? 1 : 0) - (gamepad2.right_bumper ? 1 : 0);
+                jogTargetDeg = Range.clip(jogTargetDeg + direction * TURRET_JOG_DEG_PER_SEC * dt,
+                        Turret.MIN_ANGLE_DEG, Turret.MAX_ANGLE_DEG);
+                turret.setTargetAngle(jogTargetDeg);
+            } else if(wasJogging) {
+                turret.setAngleDegrees(0);   // this position is now 0, and the target is 0
+                gamepad2.rumbleBlips(1);
+            } else if(zeroTurretPressed) {
+                turret.setTargetAngle(0);
+            } else if(gamepad1.left_trigger>0.5) {
+                turret.aimAtFieldPoint(goal);
+            }
+            wasJogging = jogging;
 
             double d = Poses.distanceToGoal(goal,follower);
             hood.setPosition(Range.clip(LookupTable.hood(d), 0.15, 0.55));
