@@ -17,8 +17,6 @@ public class Auto_Blue_Up_PreloadPark extends SimpleParkAuto {
     @Override public Pose startPose() { return Poses.BLUE_START_UP; }
     @Override public boolean shootPreload() { return true; }
     @Override public Command route() {
-        return sequential(
-                follow(follower, Paths.toParkApproach(Alliances.BLUE)),
-                follow(follower, Paths.backIntoPark(Alliances.BLUE)));
+        return follow(follower, Paths.straightPark(Alliances.BLUE));
     }
 }

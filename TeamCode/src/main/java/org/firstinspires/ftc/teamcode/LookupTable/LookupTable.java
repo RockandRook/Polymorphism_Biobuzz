@@ -5,7 +5,7 @@ package org.firstinspires.ftc.teamcode.LookupTable;
 public class LookupTable {
     //distance (in)   rpm     hood
     private static final double[] DIST = {28, 36, 44, 52, 60};
-    private static final double[] BEST_RPM = {2350, 2375, 2475, 2540, 2675};
+    private static final double[] BEST_RPM = {2400, 2425, 2475, 2540, 2675};
     private static final double[] HOOD = {0.48, 0.42, 0.40, 0.36, 0.32};
 
     private static final double MAX_EXTRAP_IN = 18;   //how far past the table to trust the trend

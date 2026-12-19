@@ -17,6 +17,8 @@ public class Auto_Blue_Down_Park extends SimpleParkAuto {
     @Override public Pose startPose() { return Poses.BLUE_START_DOWN; }
     @Override public boolean shootPreload() { return false; }
     @Override public Command route() {
-        return follow(follower, Paths.straightPark(Alliances.BLUE));
+        return sequential(
+                follow(follower, Paths.toParkApproach(Alliances.BLUE)),
+                follow(follower, Paths.backIntoPark(Alliances.BLUE)));
     }
 }

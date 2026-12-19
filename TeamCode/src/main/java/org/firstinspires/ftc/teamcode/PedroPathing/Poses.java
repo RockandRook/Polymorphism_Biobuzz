@@ -33,10 +33,10 @@ public class Poses {
     public static final Pose FLOWER_BOTTOMRIGHT_COLLECT = p.of(2 * length / 3, flowerCollectOffset, 270);
     public static final Pose RED_PARK_BOTTOM = p.of(Constants.halfLength+1,2*length/3,0);
     public static final Pose RED_PARK_TOP = p.of(Constants.halfLength+1,5*length/6,0);
-    public static final Pose BLUE_PARK_TOP = p.of(length-(Constants.halfLength+1),4*length/6,180);
-    public static final Pose BLUE_PARK_BOTTOM = p.of(length-(Constants.halfLength+1),5*length/6, 180);
-    // Open spots 18 in out from the y = 5/6 park poses, far enough from every wall to spin 180 degrees in place.
-    // The preload + park autos turn around on the way here, then back straight into the park pose.
+    public static final Pose BLUE_PARK_TOP = p.of(length-(Constants.halfLength+1),2*length/6,180);
+    public static final Pose BLUE_PARK_BOTTOM = p.of(length-(Constants.halfLength+1),1*length/6, 180);
+    // Open spots 18 in out from the park poses next to the Down starts, far enough from every wall to spin 180 degrees in place.
+    // The Down (park only) autos turn around on the way here, then back straight into the park pose.
     private static final double parkApproachDistance = 18;
     public static final Pose RED_PARK_TOP_APPROACH = p.of(RED_PARK_TOP.x() + parkApproachDistance, RED_PARK_TOP.y(), 0);
     public static final Pose BLUE_PARK_BOTTOM_APPROACH = p.of(BLUE_PARK_BOTTOM.x() - parkApproachDistance, BLUE_PARK_BOTTOM.y(), 180);

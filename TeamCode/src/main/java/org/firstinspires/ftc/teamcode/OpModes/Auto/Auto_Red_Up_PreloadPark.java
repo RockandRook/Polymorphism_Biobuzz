@@ -11,14 +11,12 @@ import org.firstinspires.ftc.teamcode.Other.Alliances;
 import org.firstinspires.ftc.teamcode.PedroPathing.Paths;
 import org.firstinspires.ftc.teamcode.PedroPathing.Poses;
 
-@Autonomous(name = "Red, Down, Preload + Park", group = "Simple", preselectTeleOp = "JustinControls")
-public class Auto_Red_Down_PreloadPark extends SimpleParkAuto {
+@Autonomous(name = "Red, Up, Preload + Park", group = "Simple", preselectTeleOp = "JustinControls")
+public class Auto_Red_Up_PreloadPark extends SimpleParkAuto {
     @Override public Alliances alliance() { return Alliances.RED; }
-    @Override public Pose startPose() { return Poses.RED_START_DOWN; }
+    @Override public Pose startPose() { return Poses.RED_START_UP; }
     @Override public boolean shootPreload() { return true; }
     @Override public Command route() {
-        return sequential(
-                follow(follower, Paths.toParkApproach(Alliances.RED)),
-                follow(follower, Paths.backIntoPark(Alliances.RED)));
+        return follow(follower, Paths.straightPark(Alliances.RED));
     }
 }
